@@ -4,15 +4,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3010",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3010",
     "lint": "eslint",
-    "contract:emit": "prisma-next contract emit"
+    "contract:emit": "prisma-next contract emit",
+    "seed": "node src/scripts/seed.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.3.0",
     "@mui/material": "^9.3.0",
     "@prisma/orm-postgres": "^0.17.0",
     "dotenv": "^17.4.2",

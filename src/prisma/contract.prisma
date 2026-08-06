@@ -1,21 +1,209 @@
 // use prisma-next
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+enum Modulo {
+  @@type("pg/text@1")
+  tacuba = "tacuba"
+  casa   = "casa"
 }
 
-model Post {
+enum PeriodoPreset {
+  @@type("pg/text@1")
+  ultimos_7_dias  = "ultimos_7_dias"
+  ultimos_30_dias = "ultimos_30_dias"
+  mes_actual      = "mes_actual"
+  anio_actual     = "anio_actual"
+  todo            = "todo"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  name         String
+  isAdmin      Boolean  @default(false)
+  accessTacuba Boolean  @default(false)
+  accessCasa   Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    temporal.updatedAt()
+
+  cortesCreados       CorteCasa[]
+  cortesTacubaCreados CorteTacuba[]
+}
+
+// ── Catalogo (compartido, escalable a futuras apps) ──
+
+model Categoria {
   id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
+  modulo    Modulo
+  nombre    String
+  emoji     String
   createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  subcategorias Subcategoria[]
+  gastosTacuba  GastoTacuba[]
+  comprasCasa   CompraCasa[]
+
+  @@unique([modulo, nombre])
+  @@index([modulo])
+}
+
+model Subcategoria {
+  id          Int       @id @default(autoincrement())
+  categoriaId Int
+  categoria   Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  nombre      String
+  emoji       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.updatedAt()
+
+  gastosTacuba GastoTacuba[]
+  comprasCasa  CompraCasa[]
+
+  @@unique([categoriaId, nombre])
+  @@index([categoriaId])
+}
+
+// ── Tacuba ──────────────────────────────────────────
+
+model Persona {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @unique
+  emoji     String   @default("👤")
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  ingresos Ingreso[]
+}
+
+model Ingreso {
+  id         Int          @id @default(autoincrement())
+  montoCents Int
+  personaId  Int
+  persona    Persona      @relation(fields: [personaId], references: [id])
+  fecha      DateTime
+  comentario String?
+  fotoUrl    String?
+  corteId    Int?
+  corte      CorteTacuba? @relation(fields: [corteId], references: [id])
+  createdAt  DateTime     @default(now())
+  updatedAt  temporal.updatedAt()
+
+  @@index([personaId])
+  @@index([fecha])
+  @@index([corteId])
+}
+
+model GastoTacuba {
+  id             Int           @id @default(autoincrement())
+  montoCents     Int
+  fecha          DateTime
+  comentario     String?
+  fotoUrl        String?
+  categoriaId    Int
+  categoria      Categoria     @relation(fields: [categoriaId], references: [id])
+  subcategoriaId Int?
+  subcategoria   Subcategoria? @relation(fields: [subcategoriaId], references: [id])
+  corteId        Int?
+  corte          CorteTacuba?  @relation(fields: [corteId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      temporal.updatedAt()
+
+  @@index([categoriaId])
+  @@index([subcategoriaId])
+  @@index([fecha])
+  @@index([corteId])
+}
+
+model CorteTacuba {
+  id          Int       @id @default(autoincrement())
+  startDate   DateTime
+  endDate     DateTime
+  closedAt    DateTime?
+  createdById Int
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.updatedAt()
+
+  ingresos Ingreso[]
+  gastos   GastoTacuba[]
+
+  @@index([startDate, endDate])
+}
+
+// ── Casa ────────────────────────────────────────────
+
+model ParticipanteCasa {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @unique
+  emoji     String   @default("👤")
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  compras         CompraCasa[]
+  participaciones CompraCasaParticipante[]
+}
+
+model CorteCasa {
+  id          Int       @id @default(autoincrement())
+  startDate   DateTime
+  endDate     DateTime
+  closedAt    DateTime?
+  createdById Int
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.updatedAt()
+
+  compras     CompraCasa[]
+
+  @@index([startDate, endDate])
+}
+
+model CompraCasa {
+  id             Int           @id @default(autoincrement())
+  montoCents     Int
+  descripcion    String
+  fecha          DateTime
+  comentario     String?
+  fotoUrl        String?
+  compradorId    Int
+  comprador      ParticipanteCasa @relation(fields: [compradorId], references: [id])
+  categoriaId    Int
+  categoria      Categoria     @relation(fields: [categoriaId], references: [id])
+  subcategoriaId Int?
+  subcategoria   Subcategoria? @relation(fields: [subcategoriaId], references: [id])
+  corteId        Int?
+  corte          CorteCasa?    @relation(fields: [corteId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      temporal.updatedAt()
+
+  participantes  CompraCasaParticipante[]
+
+  @@index([compradorId])
+  @@index([categoriaId])
+  @@index([corteId])
+  @@index([fecha])
+}
+
+model CompraCasaParticipante {
+  id            Int              @id @default(autoincrement())
+  compraId      Int
+  compra        CompraCasa       @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  participanteId Int
+  participante  ParticipanteCasa @relation(fields: [participanteId], references: [id])
+  createdAt     DateTime         @default(now())
+
+  @@unique([compraId, participanteId])
+  @@index([participanteId])
+}
+
+// ── Reportes ────────────────────────────────────────
+
+model ReportSettings {
+  id        Int           @id @default(autoincrement())
+  modulo    Modulo        @unique
+  periodo   PeriodoPreset @default(mes_actual)
+  createdAt DateTime      @default(now())
   updatedAt temporal.updatedAt()
 }
