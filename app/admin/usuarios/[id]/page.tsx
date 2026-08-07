@@ -50,7 +50,7 @@ export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/
           <Stack spacing={2}>
             <input type="hidden" name="id" value={user.id} />
             <TextField label="Nueva contrasena" name="password" type="password" required fullWidth />
-            <Button type="submit" variant="outlined">
+            <Button type="submit" variant="contained">
               Actualizar contrasena
             </Button>
           </Stack>

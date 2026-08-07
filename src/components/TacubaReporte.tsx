@@ -9,6 +9,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import { formatCents } from "@/src/lib/money";
 
 export type TacubaIngresoRow = {
@@ -42,7 +43,7 @@ const scopeText: Record<Scope, { titulo: string; vacio: string }> = {
 export function FotoThumb({ fotoUrl }: { fotoUrl: string | null }) {
   if (!fotoUrl) return <>—</>;
   return (
-    <Button href={fotoUrl} target="_blank" rel="noopener noreferrer" size="small" variant="outlined">
+    <Button href={fotoUrl} target="_blank" rel="noopener noreferrer" size="small" variant="contained">
       Ver foto
     </Button>
   );
@@ -84,6 +85,7 @@ export function TacubaAportesYCategorias({
           <Typography variant="h6" sx={{ mb: 1 }}>
             Aporte por persona
           </Typography>
+          <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -107,6 +109,7 @@ export function TacubaAportesYCategorias({
               )}
             </TableBody>
           </Table>
+          </TableContainer>
         </Paper>
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
@@ -114,6 +117,7 @@ export function TacubaAportesYCategorias({
           <Typography variant="h6" sx={{ mb: 1 }}>
             Gasto por categoria
           </Typography>
+          <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -137,6 +141,7 @@ export function TacubaAportesYCategorias({
               )}
             </TableBody>
           </Table>
+          </TableContainer>
         </Paper>
       </Grid>
     </Grid>
@@ -160,6 +165,7 @@ export function TacubaDetalleTablas({
         <Box sx={{ p: 2 }}>
           <Typography variant="h6">Ingresos {titulo}</Typography>
         </Box>
+        <TableContainer>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -193,12 +199,14 @@ export function TacubaDetalleTablas({
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
 
       <Paper variant="outlined">
         <Box sx={{ p: 2 }}>
           <Typography variant="h6">Gastos {titulo}</Typography>
         </Box>
+        <TableContainer>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -233,6 +241,7 @@ export function TacubaDetalleTablas({
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
     </>
   );

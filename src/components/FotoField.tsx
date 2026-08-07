@@ -7,7 +7,7 @@ export default function FotoField({ label = "Subir foto (opcional)" }: { label?:
   const [nombre, setNombre] = useState<string | null>(null);
 
   return (
-    <Button component="label" variant="outlined">
+    <Button component="label" variant="contained">
       {nombre ?? label}
       <input
         type="file"

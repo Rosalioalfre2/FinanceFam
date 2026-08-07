@@ -6,6 +6,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
@@ -111,12 +112,12 @@ export default async function ComprasCasaPage(props: PageProps<"/casa/compras">)
             <Button type="submit" variant="contained">
               Filtrar
             </Button>
-            <LinkButton href="/casa/compras">Limpiar</LinkButton>
+            <LinkButton href="/casa/compras" variant="contained">Limpiar</LinkButton>
           </Stack>
         </form>
       </Paper>
 
-      <Paper variant="outlined">
+      <TableContainer component={Paper} variant="outlined">
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -174,17 +175,17 @@ export default async function ComprasCasaPage(props: PageProps<"/casa/compras">)
             )}
           </TableBody>
         </Table>
-      </Paper>
+      </TableContainer>
 
       <Stack direction="row" spacing={2} sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Typography variant="body2" color="text.secondary">
           {total} compra{total === 1 ? "" : "s"} — pagina {page} de {totalPages}
         </Typography>
         <Stack direction="row" spacing={1}>
-          <LinkButton href={pageHref(Math.max(1, page - 1))} disabled={page <= 1}>
+          <LinkButton href={pageHref(Math.max(1, page - 1))} disabled={page <= 1} variant="contained">
             Anterior
           </LinkButton>
-          <LinkButton href={pageHref(Math.min(totalPages, page + 1))} disabled={page >= totalPages}>
+          <LinkButton href={pageHref(Math.min(totalPages, page + 1))} disabled={page >= totalPages} variant="contained">
             Siguiente
           </LinkButton>
         </Stack>

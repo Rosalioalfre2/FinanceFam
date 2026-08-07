@@ -10,6 +10,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Chip from "@mui/material/Chip";
 import Alert from "@mui/material/Alert";
 import { getCorte, getComprasDeCorte } from "@/src/lib/queries/casa";
@@ -31,7 +32,7 @@ export default async function PublicoCorteDetallePage(props: PageProps<"/publico
 
   return (
     <Box sx={{ minHeight: "100dvh", py: 4 }}>
-      <Container maxWidth="md">
+      <Container maxWidth={false} sx={{ width: "90%" }}>
         {!ok ? (
           <Alert severity="warning">Demasiadas consultas. Intenta de nuevo en un minuto.</Alert>
         ) : (
@@ -110,6 +111,7 @@ async function CorteReport({ corteId }: { corteId: number }) {
         <Typography variant="h6" sx={{ mb: 1 }}>
           Total del corte: {formatCents(totalCents)}
         </Typography>
+        <TableContainer>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -142,6 +144,7 @@ async function CorteReport({ corteId }: { corteId: number }) {
             ))}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
 
       <Paper variant="outlined" sx={{ p: 2 }}>

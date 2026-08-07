@@ -8,6 +8,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Button from "@mui/material/Button";
 import {
   getCorteTacuba,
@@ -42,15 +43,15 @@ export default async function CorteTacubaDetallePage(props: PageProps<"/tacuba/c
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}>
         <Typography variant="h5">
           Corte {formatDateOnly(corte.startDate)} — {formatDateOnly(corte.endDate)}
         </Typography>
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", "& > *": { width: { xs: "100%", sm: "auto" } } }}>
           <CopyPublicLinkButton path={`/publico/tacuba/cortes/${corte.id}`} />
           <ConfirmForm action={revertCorteTacubaAction} confirmMessage="¿Revertir este corte? Los ingresos y gastos volveran a quedar pendientes.">
             <input type="hidden" name="id" value={corte.id} />
-            <Button type="submit" color="error" variant="outlined">
+            <Button type="submit" color="error" variant="contained" sx={{ width: { xs: "100%", sm: "auto" } }}>
               Revertir corte
             </Button>
           </ConfirmForm>
@@ -84,6 +85,7 @@ export default async function CorteTacubaDetallePage(props: PageProps<"/tacuba/c
         <Typography variant="h6" sx={{ mb: 1 }}>
           Ingresos del corte
         </Typography>
+        <TableContainer>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -113,12 +115,14 @@ export default async function CorteTacubaDetallePage(props: PageProps<"/tacuba/c
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Typography variant="h6" sx={{ mb: 1 }}>
           Gastos del corte
         </Typography>
+        <TableContainer>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -149,6 +153,7 @@ export default async function CorteTacubaDetallePage(props: PageProps<"/tacuba/c
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
 
       {hayPendientes && (

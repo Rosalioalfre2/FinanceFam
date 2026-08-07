@@ -37,13 +37,13 @@ export default async function CasaDashboard() {
         <LinkButton href="/casa/compras/new" variant="contained">
           + Compra
         </LinkButton>
-        <LinkButton href="/casa/categorias" variant="outlined">
+        <LinkButton href="/casa/categorias" variant="contained">
           Categorias
         </LinkButton>
-        <LinkButton href="/casa/cortes" variant="outlined">
+        <LinkButton href="/casa/cortes" variant="contained">
           Cortes
         </LinkButton>
-        <LinkButton href="/casa/reportes" variant="outlined">
+        <LinkButton href="/casa/reportes" variant="contained">
           Reportes
         </LinkButton>
       </Stack>

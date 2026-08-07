@@ -10,6 +10,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Button from "@mui/material/Button";
 import { formatCents } from "@/src/lib/money";
 
@@ -54,6 +55,7 @@ export default function ComprasDetailTable({
         ))}
       </TextField>
 
+      <TableContainer>
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -81,7 +83,7 @@ export default function ComprasDetailTable({
               {personaId !== "" && <TableCell align="right">{formatCents(r.shares[personaId] ?? 0)}</TableCell>}
               <TableCell>
                 {r.fotoUrl ? (
-                  <Button size="small" href={r.fotoUrl} target="_blank" rel="noopener noreferrer">
+                  <Button size="small" variant="contained" href={r.fotoUrl} target="_blank" rel="noopener noreferrer">
                     Ver archivo
                   </Button>
                 ) : (
@@ -104,6 +106,7 @@ export default function ComprasDetailTable({
           )}
         </TableBody>
       </Table>
+      </TableContainer>
     </Stack>
   );
 }

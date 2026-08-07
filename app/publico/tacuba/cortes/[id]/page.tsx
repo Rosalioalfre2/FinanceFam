@@ -25,7 +25,7 @@ export default async function PublicoCorteTacubaDetallePage(props: PageProps<"/p
 
   return (
     <Box sx={{ minHeight: "100dvh", py: 4 }}>
-      <Container maxWidth="md">
+      <Container maxWidth={false} sx={{ width: "90%" }}>
         {!ok ? (
           <Alert severity="warning">Demasiadas consultas. Intenta de nuevo en un minuto.</Alert>
         ) : (

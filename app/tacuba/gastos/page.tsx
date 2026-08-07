@@ -6,6 +6,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
@@ -30,7 +31,7 @@ export default async function GastosTacubaPage() {
         </LinkButton>
       </Stack>
 
-      <Paper variant="outlined">
+      <TableContainer component={Paper} variant="outlined">
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -89,7 +90,7 @@ export default async function GastosTacubaPage() {
             )}
           </TableBody>
         </Table>
-      </Paper>
+      </TableContainer>
     </Stack>
   );
 }

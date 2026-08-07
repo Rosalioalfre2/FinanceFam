@@ -8,7 +8,8 @@ export default function CopyPublicLinkButton({ path }: { path: string }) {
 
   return (
     <Button
-      variant="outlined"
+      variant="contained"
+      sx={{ width: { xs: "100%", sm: "auto" } }}
       onClick={async () => {
         const url = `${window.location.origin}${path}`;
         await navigator.clipboard.writeText(url);

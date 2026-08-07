@@ -37,7 +37,7 @@ export default async function ReportesTacubaPage(props: PageProps<"/tacuba/repor
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}>
         <Typography variant="h5">Reportes de Tacuba</Typography>
         <CopyPublicLinkButton path={`/publico/tacuba?from=${dateKey(range.from)}&to=${dateKey(range.to)}`} />
       </Stack>

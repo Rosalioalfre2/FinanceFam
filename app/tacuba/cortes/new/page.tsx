@@ -49,7 +49,7 @@ export default async function NewCorteTacubaPage(props: PageProps<"/tacuba/corte
               required
               slotProps={{ inputLabel: { shrink: true } }}
             />
-            <Button type="submit" variant="outlined">
+            <Button type="submit" variant="contained">
               Previsualizar
             </Button>
           </Stack>

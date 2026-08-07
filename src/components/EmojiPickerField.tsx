@@ -37,7 +37,7 @@ export default function EmojiPickerField({
   return (
     <Box sx={{ display: "flex", alignItems: "flex-start" }}>
       <Button
-        variant="outlined"
+        variant="contained"
         size={size}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         sx={{ minWidth: size === "small" ? 56 : 64, fontSize: size === "small" ? "1.1rem" : "1.3rem", px: 1 }}

@@ -47,7 +47,7 @@ export default async function NewCortePage(props: PageProps<"/casa/cortes/new">)
               required
               slotProps={{ inputLabel: { shrink: true } }}
             />
-            <Button type="submit" variant="outlined">
+            <Button type="submit" variant="contained">
               Previsualizar
             </Button>
           </Stack>

@@ -3,9 +3,6 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Divider from "@mui/material/Divider";
@@ -32,7 +29,7 @@ export default async function CategoriasCasaPage() {
           Nueva categoria
         </Typography>
         <form action={createCategoriaCasaAction}>
-          <Stack direction="row" spacing={1}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
             <EmojiPickerField name="emoji" label="Elige un emoji" defaultValue="🏷️" />
             <TextField label="Nombre" name="nombre" required fullWidth />
             <Button type="submit" variant="contained">
@@ -44,8 +41,8 @@ export default async function CategoriasCasaPage() {
 
       <Grid container spacing={2}>
         {categorias.map((c) => (
-          <Grid size={{ xs: 12, md: 6 }} key={c.id}>
-            <Paper variant="outlined" sx={{ p: 2 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={c.id}>
+            <Paper variant="outlined" sx={{ p: 2, height: "100%", display: "flex", flexDirection: "column" }}>
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
                 <Typography variant="h6">
                   {c.emoji} {c.nombre}
@@ -58,32 +55,39 @@ export default async function CategoriasCasaPage() {
                 </ConfirmForm>
               </Stack>
 
-              <List dense>
+              <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, my: 1.5 }}>
                 {c.subcategorias.map((s) => (
-                  <ListItem
+                  <Paper
                     key={s.id}
-                    secondaryAction={
-                      <ConfirmForm action={deleteSubcategoriaCasaAction} confirmMessage="¿Eliminar esta subcategoria?">
-                        <input type="hidden" name="id" value={s.id} />
-                        <IconButton type="submit" size="small" edge="end" aria-label="eliminar subcategoria">
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </ConfirmForm>
-                    }
+                    variant="outlined"
+                    sx={{ display: "flex", alignItems: "center", gap: 0.25, pl: 1.5, pr: 0.5, py: 0.25, borderRadius: 999 }}
                   >
-                    <ListItemText primary={`${s.emoji ?? "🏷️"} ${s.nombre}`} />
-                  </ListItem>
+                    <Typography variant="body2">
+                      {s.emoji ?? "🏷️"} {s.nombre}
+                    </Typography>
+                    <ConfirmForm action={deleteSubcategoriaCasaAction} confirmMessage="¿Eliminar esta subcategoria?" style={{ display: "inline-flex" }}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <IconButton type="submit" size="small" aria-label="eliminar subcategoria">
+                        <DeleteIcon sx={{ fontSize: 14 }} />
+                      </IconButton>
+                    </ConfirmForm>
+                  </Paper>
                 ))}
-              </List>
+                {c.subcategorias.length === 0 && (
+                  <Typography variant="body2" color="text.secondary">
+                    Sin subcategorias.
+                  </Typography>
+                )}
+              </Stack>
 
-              <Divider sx={{ my: 1 }} />
+              <Divider sx={{ mb: 1.5 }} />
 
-              <form action={createSubcategoriaCasaAction}>
+              <form action={createSubcategoriaCasaAction} style={{ marginTop: "auto" }}>
                 <input type="hidden" name="categoriaId" value={c.id} />
-                <Stack direction="row" spacing={1}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                   <EmojiPickerField name="emoji" label="Elige un emoji" defaultValue="🏷️" size="small" />
                   <TextField label="Subcategoria" name="nombre" size="small" required fullWidth />
-                  <Button type="submit" size="small" variant="outlined">
+                  <Button type="submit" size="small" variant="contained">
                     +
                   </Button>
                 </Stack>

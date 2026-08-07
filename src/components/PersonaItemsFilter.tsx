@@ -10,6 +10,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Typography from "@mui/material/Typography";
 import { formatCents } from "@/src/lib/money";
 
@@ -53,6 +54,7 @@ export default function PersonaItemsFilter({
         </Typography>
       )}
 
+      <TableContainer>
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -75,6 +77,7 @@ export default function PersonaItemsFilter({
           ))}
         </TableBody>
       </Table>
+      </TableContainer>
     </Stack>
   );
 }

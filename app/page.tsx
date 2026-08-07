@@ -64,10 +64,10 @@ export default async function Home() {
                   <LinkButton href="/tacuba" variant="contained">
                     Entrar
                   </LinkButton>
-                  <LinkButton href="/tacuba/ingresos/new" variant="outlined">
+                  <LinkButton href="/tacuba/ingresos/new" variant="contained">
                     + Ingreso
                   </LinkButton>
-                  <LinkButton href="/tacuba/gastos/new" variant="outlined">
+                  <LinkButton href="/tacuba/gastos/new" variant="contained">
                     + Gasto
                   </LinkButton>
                 </CardActions>
@@ -97,10 +97,10 @@ export default async function Home() {
                   <LinkButton href="/casa" variant="contained" color="secondary">
                     Entrar
                   </LinkButton>
-                  <LinkButton href="/casa/compras/new" variant="outlined" color="secondary">
+                  <LinkButton href="/casa/compras/new" variant="contained" color="secondary">
                     + Compra
                   </LinkButton>
-                  <LinkButton href="/casa/cortes" variant="outlined" color="secondary">
+                  <LinkButton href="/casa/cortes" variant="contained" color="secondary">
                     Cortes
                   </LinkButton>
                 </CardActions>

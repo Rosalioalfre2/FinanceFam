@@ -39,13 +39,13 @@ export default async function TacubaDashboard() {
         <LinkButton href="/tacuba/gastos/new" variant="contained" color="secondary">
           + Gasto
         </LinkButton>
-        <LinkButton href="/tacuba/categorias" variant="outlined">
+        <LinkButton href="/tacuba/categorias" variant="contained">
           Categorias
         </LinkButton>
-        <LinkButton href="/tacuba/cortes" variant="outlined">
+        <LinkButton href="/tacuba/cortes" variant="contained">
           Cortes
         </LinkButton>
-        <LinkButton href="/tacuba/reportes" variant="outlined">
+        <LinkButton href="/tacuba/reportes" variant="contained">
           Reportes
         </LinkButton>
       </Stack>
@@ -72,7 +72,7 @@ export default async function TacubaDashboard() {
                   </Typography>
                 )}
               </List>
-              <LinkButton href="/tacuba/ingresos" size="small">
+              <LinkButton href="/tacuba/ingresos" size="small" variant="contained">
                 Ver todos
               </LinkButton>
             </CardContent>
@@ -105,7 +105,7 @@ export default async function TacubaDashboard() {
                   </Typography>
                 )}
               </List>
-              <LinkButton href="/tacuba/gastos" size="small">
+              <LinkButton href="/tacuba/gastos" size="small" variant="contained">
                 Ver todos
               </LinkButton>
             </CardContent>

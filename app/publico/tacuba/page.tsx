@@ -34,7 +34,7 @@ export default async function PublicoTacubaPage(props: PageProps<"/publico/tacub
 
   return (
     <Box sx={{ minHeight: "100dvh", py: 4 }}>
-      <Container maxWidth="md">
+      <Container maxWidth={false} sx={{ width: "90%" }}>
         <Stack spacing={3}>
           <Box>
             <Typography variant="h4" sx={{ fontWeight: 700 }}>

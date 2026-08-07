@@ -6,9 +6,9 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
+import TableContainer from "@mui/material/TableContainer";
 import Paper from "@mui/material/Paper";
 import LinkButton from "@/src/components/LinkButton";
-import Link from "next/link";
 import { listCortes } from "@/src/lib/queries/casa";
 
 export default async function CortesPage() {
@@ -23,7 +23,7 @@ export default async function CortesPage() {
         </LinkButton>
       </Stack>
 
-      <Paper variant="outlined">
+      <TableContainer component={Paper} variant="outlined">
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -42,7 +42,9 @@ export default async function CortesPage() {
                 <TableCell>{c.createdBy.name}</TableCell>
                 <TableCell>{c.closedAt ? "cerrado" : "abierto"}</TableCell>
                 <TableCell>
-                  <Link href={`/casa/cortes/${c.id}`}>ver detalle</Link>
+                  <LinkButton href={`/casa/cortes/${c.id}`} size="small" variant="contained">
+                    Ver detalle
+                  </LinkButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -55,7 +57,7 @@ export default async function CortesPage() {
             )}
           </TableBody>
         </Table>
-      </Paper>
+      </TableContainer>
     </Stack>
   );
 }
