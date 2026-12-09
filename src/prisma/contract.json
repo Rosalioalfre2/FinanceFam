@@ -8,36 +8,28 @@
       "model": "Categoria",
       "namespace": "public"
     },
-    "compraCasa": {
-      "model": "CompraCasa",
+    "corte": {
+      "model": "Corte",
       "namespace": "public"
     },
-    "compraCasaParticipante": {
-      "model": "CompraCasaParticipante",
+    "miembroProyecto": {
+      "model": "MiembroProyecto",
       "namespace": "public"
     },
-    "corteCasa": {
-      "model": "CorteCasa",
+    "movimiento": {
+      "model": "Movimiento",
       "namespace": "public"
     },
-    "corteTacuba": {
-      "model": "CorteTacuba",
+    "movimientoParticipante": {
+      "model": "MovimientoParticipante",
       "namespace": "public"
     },
-    "gastoTacuba": {
-      "model": "GastoTacuba",
+    "participante": {
+      "model": "Participante",
       "namespace": "public"
     },
-    "ingreso": {
-      "model": "Ingreso",
-      "namespace": "public"
-    },
-    "participanteCasa": {
-      "model": "ParticipanteCasa",
-      "namespace": "public"
-    },
-    "persona": {
-      "model": "Persona",
+    "proyecto": {
+      "model": "Proyecto",
       "namespace": "public"
     },
     "reportSettings": {
@@ -57,19 +49,6 @@
     "namespaces": {
       "public": {
         "enum": {
-          "Modulo": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "tacuba",
-                "value": "tacuba"
-              },
-              {
-                "name": "casa",
-                "value": "casa"
-              }
-            ]
-          },
           "PeriodoPreset": {
             "codecId": "pg/text@1",
             "members": [
@@ -92,6 +71,36 @@
               {
                 "name": "todo",
                 "value": "todo"
+              }
+            ]
+          },
+          "RolProyecto": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "dueno",
+                "value": "dueno"
+              },
+              {
+                "name": "editor",
+                "value": "editor"
+              },
+              {
+                "name": "lector",
+                "value": "lector"
+              }
+            ]
+          },
+          "TipoMovimiento": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ingreso",
+                "value": "ingreso"
+              },
+              {
+                "name": "gasto",
+                "value": "gasto"
               }
             ]
           }
@@ -120,23 +129,24 @@
                   "kind": "scalar"
                 }
               },
-              "modulo": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "Modulo",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
               "nombre": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "presupuestoCents": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -149,7 +159,7 @@
               }
             },
             "relations": {
-              "comprasCasa": {
+              "movimientos": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -160,22 +170,22 @@
                   ]
                 },
                 "to": {
-                  "model": "CompraCasa",
+                  "model": "Movimiento",
                   "namespace": "public"
                 }
               },
-              "gastosTacuba": {
-                "cardinality": "1:N",
+              "proyecto": {
+                "cardinality": "N:1",
                 "on": {
                   "localFields": [
-                    "id"
+                    "proyectoId"
                   ],
                   "targetFields": [
-                    "categoriaId"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "GastoTacuba",
+                  "model": "Proyecto",
                   "namespace": "public"
                 }
               },
@@ -206,11 +216,14 @@
                 "id": {
                   "column": "id"
                 },
-                "modulo": {
-                  "column": "modulo"
-                },
                 "nombre": {
                   "column": "nombre"
+                },
+                "presupuestoCents": {
+                  "column": "presupuestoCents"
+                },
+                "proyectoId": {
+                  "column": "proyectoId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -220,10 +233,255 @@
               "table": "categoria"
             }
           },
-          "CompraCasa": {
+          "Corte": {
+            "fields": {
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "createdBy": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "movimientos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "corteId"
+                  ]
+                },
+                "to": {
+                  "model": "Movimiento",
+                  "namespace": "public"
+                }
+              },
+              "proyecto": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "proyectoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "closedAt": {
+                  "column": "closedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "endDate": {
+                  "column": "endDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "proyectoId": {
+                  "column": "proyectoId"
+                },
+                "startDate": {
+                  "column": "startDate"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "corte"
+            }
+          },
+          "MiembroProyecto": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RolProyecto",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "proyecto": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "proyectoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "proyectoId": {
+                  "column": "proyectoId"
+                },
+                "rol": {
+                  "column": "rol"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "miembroProyecto"
+            }
+          },
+          "Movimiento": {
             "fields": {
               "categoriaId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -233,13 +491,6 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "compradorId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -258,7 +509,7 @@
                 }
               },
               "descripcion": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -292,11 +543,38 @@
                   "kind": "scalar"
                 }
               },
+              "participanteId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "subcategoriaId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoMovimiento",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "updatedAt": {
@@ -323,21 +601,6 @@
                   "namespace": "public"
                 }
               },
-              "comprador": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "compradorId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "ParticipanteCasa",
-                  "namespace": "public"
-                }
-              },
               "corte": {
                 "cardinality": "N:1",
                 "on": {
@@ -349,22 +612,52 @@
                   ]
                 },
                 "to": {
-                  "model": "CorteCasa",
+                  "model": "Corte",
                   "namespace": "public"
                 }
               },
-              "participantes": {
+              "divisiones": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "compraId"
+                    "movimientoId"
                   ]
                 },
                 "to": {
-                  "model": "CompraCasaParticipante",
+                  "model": "MovimientoParticipante",
+                  "namespace": "public"
+                }
+              },
+              "participante": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "participanteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Participante",
+                  "namespace": "public"
+                }
+              },
+              "proyecto": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "proyectoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
                   "namespace": "public"
                 }
               },
@@ -391,9 +684,6 @@
                 },
                 "comentario": {
                   "column": "comentario"
-                },
-                "compradorId": {
-                  "column": "compradorId"
                 },
                 "corteId": {
                   "column": "corteId"
@@ -416,26 +706,28 @@
                 "montoCents": {
                   "column": "montoCents"
                 },
+                "participanteId": {
+                  "column": "participanteId"
+                },
+                "proyectoId": {
+                  "column": "proyectoId"
+                },
                 "subcategoriaId": {
                   "column": "subcategoriaId"
+                },
+                "tipo": {
+                  "column": "tipo"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "compraCasa"
+              "table": "movimiento"
             }
           },
-          "CompraCasaParticipante": {
+          "MovimientoParticipante": {
             "fields": {
-              "compraId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -444,6 +736,13 @@
                 }
               },
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "movimientoId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -459,18 +758,18 @@
               }
             },
             "relations": {
-              "compra": {
+              "movimiento": {
                 "cardinality": "N:1",
                 "on": {
                   "localFields": [
-                    "compraId"
+                    "movimientoId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "CompraCasa",
+                  "model": "Movimiento",
                   "namespace": "public"
                 }
               },
@@ -485,559 +784,31 @@
                   ]
                 },
                 "to": {
-                  "model": "ParticipanteCasa",
+                  "model": "Participante",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "compraId": {
-                  "column": "compraId"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "id": {
                   "column": "id"
+                },
+                "movimientoId": {
+                  "column": "movimientoId"
                 },
                 "participanteId": {
                   "column": "participanteId"
                 }
               },
               "namespaceId": "public",
-              "table": "compraCasaParticipante"
+              "table": "movimientoParticipante"
             }
           },
-          "CorteCasa": {
-            "fields": {
-              "closedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdById": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "endDate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "startDate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "compras": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "corteId"
-                  ]
-                },
-                "to": {
-                  "model": "CompraCasa",
-                  "namespace": "public"
-                }
-              },
-              "createdBy": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "createdById"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "closedAt": {
-                  "column": "closedAt"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "createdById": {
-                  "column": "createdById"
-                },
-                "endDate": {
-                  "column": "endDate"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "startDate": {
-                  "column": "startDate"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "corteCasa"
-            }
-          },
-          "CorteTacuba": {
-            "fields": {
-              "closedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdById": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "endDate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "startDate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "createdBy": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "createdById"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              },
-              "gastos": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "corteId"
-                  ]
-                },
-                "to": {
-                  "model": "GastoTacuba",
-                  "namespace": "public"
-                }
-              },
-              "ingresos": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "corteId"
-                  ]
-                },
-                "to": {
-                  "model": "Ingreso",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "closedAt": {
-                  "column": "closedAt"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "createdById": {
-                  "column": "createdById"
-                },
-                "endDate": {
-                  "column": "endDate"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "startDate": {
-                  "column": "startDate"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "corteTacuba"
-            }
-          },
-          "GastoTacuba": {
-            "fields": {
-              "categoriaId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "comentario": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "corteId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "fecha": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "fotoUrl": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "montoCents": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "subcategoriaId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "categoria": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "categoriaId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Categoria",
-                  "namespace": "public"
-                }
-              },
-              "corte": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "corteId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "CorteTacuba",
-                  "namespace": "public"
-                }
-              },
-              "subcategoria": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "subcategoriaId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Subcategoria",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "categoriaId": {
-                  "column": "categoriaId"
-                },
-                "comentario": {
-                  "column": "comentario"
-                },
-                "corteId": {
-                  "column": "corteId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "fecha": {
-                  "column": "fecha"
-                },
-                "fotoUrl": {
-                  "column": "fotoUrl"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "montoCents": {
-                  "column": "montoCents"
-                },
-                "subcategoriaId": {
-                  "column": "subcategoriaId"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "gastoTacuba"
-            }
-          },
-          "Ingreso": {
-            "fields": {
-              "comentario": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "corteId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "fecha": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              },
-              "fotoUrl": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "montoCents": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "personaId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "corte": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "corteId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "CorteTacuba",
-                  "namespace": "public"
-                }
-              },
-              "persona": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "personaId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Persona",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "comentario": {
-                  "column": "comentario"
-                },
-                "corteId": {
-                  "column": "corteId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "fecha": {
-                  "column": "fecha"
-                },
-                "fotoUrl": {
-                  "column": "fotoUrl"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "montoCents": {
-                  "column": "montoCents"
-                },
-                "personaId": {
-                  "column": "personaId"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "ingreso"
-            }
-          },
-          "ParticipanteCasa": {
+          "Participante": {
             "fields": {
               "createdAt": {
                 "nullable": false,
@@ -1067,6 +838,13 @@
                   "kind": "scalar"
                 }
               },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1076,18 +854,18 @@
               }
             },
             "relations": {
-              "compras": {
+              "movimientos": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "compradorId"
+                    "participanteId"
                   ]
                 },
                 "to": {
-                  "model": "CompraCasa",
+                  "model": "Movimiento",
                   "namespace": "public"
                 }
               },
@@ -1102,7 +880,22 @@
                   ]
                 },
                 "to": {
-                  "model": "CompraCasaParticipante",
+                  "model": "MovimientoParticipante",
+                  "namespace": "public"
+                }
+              },
+              "proyecto": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "proyectoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
                   "namespace": "public"
                 }
               }
@@ -1121,20 +914,44 @@
                 "nombre": {
                   "column": "nombre"
                 },
+                "proyectoId": {
+                  "column": "proyectoId"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "participanteCasa"
+              "table": "participante"
             }
           },
-          "Persona": {
+          "Proyecto": {
             "fields": {
               "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "descripcion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dividirGastos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -1159,27 +976,131 @@
                   "kind": "scalar"
                 }
               },
+              "presupuestoCents": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz@1",
                   "kind": "scalar"
                 }
+              },
+              "usaCortes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
-              "ingresos": {
+              "categorias": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "personaId"
+                    "proyectoId"
                   ]
                 },
                 "to": {
-                  "model": "Ingreso",
+                  "model": "Categoria",
+                  "namespace": "public"
+                }
+              },
+              "cortes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "proyectoId"
+                  ]
+                },
+                "to": {
+                  "model": "Corte",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "miembros": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "proyectoId"
+                  ]
+                },
+                "to": {
+                  "model": "MiembroProyecto",
+                  "namespace": "public"
+                }
+              },
+              "movimientos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "proyectoId"
+                  ]
+                },
+                "to": {
+                  "model": "Movimiento",
+                  "namespace": "public"
+                }
+              },
+              "participantes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "proyectoId"
+                  ]
+                },
+                "to": {
+                  "model": "Participante",
+                  "namespace": "public"
+                }
+              },
+              "reportSettings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "proyectoId"
+                  ]
+                },
+                "to": {
+                  "model": "ReportSettings",
                   "namespace": "public"
                 }
               }
@@ -1188,6 +1109,15 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "descripcion": {
+                  "column": "descripcion"
+                },
+                "dividirGastos": {
+                  "column": "dividirGastos"
                 },
                 "emoji": {
                   "column": "emoji"
@@ -1198,12 +1128,18 @@
                 "nombre": {
                   "column": "nombre"
                 },
+                "presupuestoCents": {
+                  "column": "presupuestoCents"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "usaCortes": {
+                  "column": "usaCortes"
                 }
               },
               "namespaceId": "public",
-              "table": "persona"
+              "table": "proyecto"
             }
           },
           "ReportSettings": {
@@ -1222,19 +1158,6 @@
                   "kind": "scalar"
                 }
               },
-              "modulo": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "Modulo",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
               "periodo": {
                 "nullable": false,
                 "type": {
@@ -1248,6 +1171,13 @@
                   "plane": "domain"
                 }
               },
+              "proyectoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1256,7 +1186,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "proyecto": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "proyectoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -1265,11 +1211,11 @@
                 "id": {
                   "column": "id"
                 },
-                "modulo": {
-                  "column": "modulo"
-                },
                 "periodo": {
                   "column": "periodo"
+                },
+                "proyectoId": {
+                  "column": "proyectoId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1340,7 +1286,7 @@
                   "namespace": "public"
                 }
               },
-              "comprasCasa": {
+              "movimientos": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1351,22 +1297,7 @@
                   ]
                 },
                 "to": {
-                  "model": "CompraCasa",
-                  "namespace": "public"
-                }
-              },
-              "gastosTacuba": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "subcategoriaId"
-                  ]
-                },
-                "to": {
-                  "model": "GastoTacuba",
+                  "model": "Movimiento",
                   "namespace": "public"
                 }
               }
@@ -1398,20 +1329,6 @@
           },
           "User": {
             "fields": {
-              "accessCasa": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "accessTacuba": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
               "active": {
                 "nullable": false,
                 "type": {
@@ -1470,7 +1387,7 @@
               }
             },
             "relations": {
-              "cortesCreados": {
+              "cortesProyecto": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1481,11 +1398,26 @@
                   ]
                 },
                 "to": {
-                  "model": "CorteCasa",
+                  "model": "Corte",
                   "namespace": "public"
                 }
               },
-              "cortesTacubaCreados": {
+              "membresias": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "MiembroProyecto",
+                  "namespace": "public"
+                }
+              },
+              "proyectosCreados": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1496,19 +1428,13 @@
                   ]
                 },
                 "to": {
-                  "model": "CorteTacuba",
+                  "model": "Proyecto",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "accessCasa": {
-                  "column": "accessCasa"
-                },
-                "accessTacuba": {
-                  "column": "accessTacuba"
-                },
                 "active": {
                   "column": "active"
                 },
@@ -1548,18 +1474,6 @@
         "entries": {
           "table": {
             "categoria": {
-              "checks": [
-                {
-                  "column": "modulo",
-                  "name": "categoria_modulo_check",
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Modulo",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                }
-              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz@1",
@@ -1584,20 +1498,19 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "modulo": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Modulo",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 "nombre": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "presupuestoCents": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -1606,14 +1519,32 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "proyectoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "categoria"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
-                    "modulo"
+                    "proyectoId"
                   ],
-                  "name": "categoria_modulo_idx_4244472c",
-                  "prefix": "categoria_modulo_idx",
+                  "name": "categoria_proyectoId_idx_41f8efc2",
+                  "prefix": "categoria_proyectoId_idx",
                   "unique": false
                 }
               ],
@@ -1625,28 +1556,282 @@
               "uniques": [
                 {
                   "columns": [
-                    "modulo",
+                    "proyectoId",
                     "nombre"
                   ]
                 }
               ]
             },
-            "compraCasa": {
+            "corte": {
+              "columns": {
+                "closedAt": {
+                  "codecId": "pg/timestamptz@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "endDate": {
+                  "codecId": "pg/timestamptz@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "startDate": {
+                  "codecId": "pg/timestamptz@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "proyectoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "corte"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "corte"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "corte_createdById_idx_8bf640ed",
+                  "prefix": "corte_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "proyectoId"
+                  ],
+                  "name": "corte_proyectoId_idx_41f8efc2",
+                  "prefix": "corte_proyectoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "startDate",
+                    "endDate"
+                  ],
+                  "name": "corte_startDate_endDate_idx_c734dcfc",
+                  "prefix": "corte_startDate_endDate_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "miembroProyecto": {
+              "checks": [
+                {
+                  "column": "rol",
+                  "name": "miembroProyecto_rol_check",
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RolProyecto",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "rol": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RolProyecto",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "proyectoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "miembroProyecto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "miembroProyecto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "proyectoId"
+                  ],
+                  "name": "miembroProyecto_proyectoId_idx_41f8efc2",
+                  "prefix": "miembroProyecto_proyectoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "miembroProyecto_userId_idx_a489d58a",
+                  "prefix": "miembroProyecto_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "proyectoId",
+                    "userId"
+                  ]
+                }
+              ]
+            },
+            "movimiento": {
+              "checks": [
+                {
+                  "column": "tipo",
+                  "name": "movimiento_tipo_check",
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoMovimiento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              ],
               "columns": {
                 "categoriaId": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
-                  "nullable": false
+                  "nullable": true
                 },
                 "comentario": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
-                },
-                "compradorId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
                 },
                 "corteId": {
                   "codecId": "pg/int4@1",
@@ -1665,7 +1850,7 @@
                 "descripcion": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "fecha": {
                   "codecId": "pg/timestamptz@1",
@@ -1691,10 +1876,31 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
+                "participanteId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "subcategoriaId": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
                   "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoMovimiento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz@1",
@@ -1704,19 +1910,20 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "compradorId"
+                      "proyectoId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasa"
+                    "tableName": "movimiento"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "participanteCasa"
+                    "tableName": "proyecto"
                   }
                 },
                 {
@@ -1725,7 +1932,7 @@
                       "categoriaId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasa"
+                    "tableName": "movimiento"
                   },
                   "target": {
                     "columns": [
@@ -1741,7 +1948,7 @@
                       "subcategoriaId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasa"
+                    "tableName": "movimiento"
                   },
                   "target": {
                     "columns": [
@@ -1754,17 +1961,33 @@
                 {
                   "source": {
                     "columns": [
-                      "corteId"
+                      "participanteId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasa"
+                    "tableName": "movimiento"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "corteCasa"
+                    "tableName": "participante"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "corteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "movimiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "corte"
                   }
                 }
               ],
@@ -1773,40 +1996,49 @@
                   "columns": [
                     "categoriaId"
                   ],
-                  "name": "compraCasa_categoriaId_idx_63b46427",
-                  "prefix": "compraCasa_categoriaId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "compradorId"
-                  ],
-                  "name": "compraCasa_compradorId_idx_d989c26e",
-                  "prefix": "compraCasa_compradorId_idx",
+                  "name": "movimiento_categoriaId_idx_63b46427",
+                  "prefix": "movimiento_categoriaId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "corteId"
                   ],
-                  "name": "compraCasa_corteId_idx_0aa9c7de",
-                  "prefix": "compraCasa_corteId_idx",
+                  "name": "movimiento_corteId_idx_0aa9c7de",
+                  "prefix": "movimiento_corteId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
+                    "participanteId"
+                  ],
+                  "name": "movimiento_participanteId_idx_b0b25538",
+                  "prefix": "movimiento_participanteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "proyectoId",
                     "fecha"
                   ],
-                  "name": "compraCasa_fecha_idx_04cb6962",
-                  "prefix": "compraCasa_fecha_idx",
+                  "name": "movimiento_proyectoId_fecha_idx_8984f111",
+                  "prefix": "movimiento_proyectoId_fecha_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "proyectoId"
+                  ],
+                  "name": "movimiento_proyectoId_idx_41f8efc2",
+                  "prefix": "movimiento_proyectoId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "subcategoriaId"
                   ],
-                  "name": "compraCasa_subcategoriaId_idx_5399da6b",
-                  "prefix": "compraCasa_subcategoriaId_idx",
+                  "name": "movimiento_subcategoriaId_idx_5399da6b",
+                  "prefix": "movimiento_subcategoriaId_idx",
                   "unique": false
                 }
               ],
@@ -1817,13 +2049,8 @@
               },
               "uniques": []
             },
-            "compraCasaParticipante": {
+            "movimientoParticipante": {
               "columns": {
-                "compraId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz@1",
                   "default": {
@@ -1839,6 +2066,11 @@
                     "expression": "autoincrement()",
                     "kind": "function"
                   },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "movimientoId": {
+                  "codecId": "pg/int4@1",
                   "nativeType": "int4",
                   "nullable": false
                 },
@@ -1853,17 +2085,17 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "compraId"
+                      "movimientoId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasaParticipante"
+                    "tableName": "movimientoParticipante"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasa"
+                    "tableName": "movimiento"
                   }
                 },
                 {
@@ -1872,32 +2104,32 @@
                       "participanteId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "compraCasaParticipante"
+                    "tableName": "movimientoParticipante"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "participanteCasa"
+                    "tableName": "participante"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "compraId"
+                    "movimientoId"
                   ],
-                  "name": "compraCasaParticipante_compraId_idx_d088a211",
-                  "prefix": "compraCasaParticipante_compraId_idx",
+                  "name": "movimientoParticipante_movimientoId_idx_cf1459a7",
+                  "prefix": "movimientoParticipante_movimientoId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "participanteId"
                   ],
-                  "name": "compraCasaParticipante_participanteId_idx_b0b25538",
-                  "prefix": "compraCasaParticipante_participanteId_idx",
+                  "name": "movimientoParticipante_participanteId_idx_b0b25538",
+                  "prefix": "movimientoParticipante_participanteId_idx",
                   "unique": false
                 }
               ],
@@ -1909,468 +2141,13 @@
               "uniques": [
                 {
                   "columns": [
-                    "compraId",
+                    "movimientoId",
                     "participanteId"
                   ]
                 }
               ]
             },
-            "corteCasa": {
-              "columns": {
-                "closedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "createdById": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "endDate": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "startDate": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "corteCasa"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "createdById"
-                  ],
-                  "name": "corteCasa_createdById_idx_8bf640ed",
-                  "prefix": "corteCasa_createdById_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "startDate",
-                    "endDate"
-                  ],
-                  "name": "corteCasa_startDate_endDate_idx_c734dcfc",
-                  "prefix": "corteCasa_startDate_endDate_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "corteTacuba": {
-              "columns": {
-                "closedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "createdById": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "endDate": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "startDate": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "corteTacuba"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "createdById"
-                  ],
-                  "name": "corteTacuba_createdById_idx_8bf640ed",
-                  "prefix": "corteTacuba_createdById_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "startDate",
-                    "endDate"
-                  ],
-                  "name": "corteTacuba_startDate_endDate_idx_c734dcfc",
-                  "prefix": "corteTacuba_startDate_endDate_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "gastoTacuba": {
-              "columns": {
-                "categoriaId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "comentario": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "corteId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "fecha": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "fotoUrl": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "montoCents": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "subcategoriaId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": true
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "source": {
-                    "columns": [
-                      "categoriaId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "gastoTacuba"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "categoria"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "subcategoriaId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "gastoTacuba"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "subcategoria"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "corteId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "gastoTacuba"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "corteTacuba"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "categoriaId"
-                  ],
-                  "name": "gastoTacuba_categoriaId_idx_63b46427",
-                  "prefix": "gastoTacuba_categoriaId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "corteId"
-                  ],
-                  "name": "gastoTacuba_corteId_idx_0aa9c7de",
-                  "prefix": "gastoTacuba_corteId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "fecha"
-                  ],
-                  "name": "gastoTacuba_fecha_idx_04cb6962",
-                  "prefix": "gastoTacuba_fecha_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "subcategoriaId"
-                  ],
-                  "name": "gastoTacuba_subcategoriaId_idx_5399da6b",
-                  "prefix": "gastoTacuba_subcategoriaId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "ingreso": {
-              "columns": {
-                "comentario": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "corteId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "fecha": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "fotoUrl": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "montoCents": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "personaId": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "source": {
-                    "columns": [
-                      "personaId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ingreso"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "persona"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "corteId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ingreso"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "corteTacuba"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "corteId"
-                  ],
-                  "name": "ingreso_corteId_idx_0aa9c7de",
-                  "prefix": "ingreso_corteId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "fecha"
-                  ],
-                  "name": "ingreso_fecha_idx_04cb6962",
-                  "prefix": "ingreso_fecha_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "personaId"
-                  ],
-                  "name": "ingreso_personaId_idx_758ca1fb",
-                  "prefix": "ingreso_personaId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "participanteCasa": {
+            "participante": {
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz@1",
@@ -2404,14 +2181,46 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz@1",
                   "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "proyectoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "participante"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "proyectoId"
+                  ],
+                  "name": "participante_proyectoId_idx_41f8efc2",
+                  "prefix": "participante_proyectoId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2420,12 +2229,13 @@
               "uniques": [
                 {
                   "columns": [
+                    "proyectoId",
                     "nombre"
                   ]
                 }
               ]
             },
-            "persona": {
+            "proyecto": {
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz@1",
@@ -2436,11 +2246,30 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "descripcion": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "dividirGastos": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "emoji": {
                   "codecId": "pg/text@1",
                   "default": {
                     "kind": "literal",
-                    "value": "👤"
+                    "value": "📁"
                   },
                   "nativeType": "text",
                   "nullable": false
@@ -2459,39 +2288,63 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "presupuestoCents": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz@1",
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "usaCortes": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "proyecto_createdById_idx_8bf640ed",
+                  "prefix": "proyecto_createdById_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "nombre"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "reportSettings": {
               "checks": [
-                {
-                  "column": "modulo",
-                  "name": "reportSettings_modulo_check",
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Modulo",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 {
                   "column": "periodo",
                   "name": "reportSettings_periodo_check",
@@ -2522,17 +2375,6 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "modulo": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Modulo",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 "periodo": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -2548,13 +2390,36 @@
                     "plane": "storage"
                   }
                 },
+                "proyectoId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz@1",
                   "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "proyectoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "reportSettings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -2564,7 +2429,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "modulo"
+                    "proyectoId"
                   ]
                 }
               ]
@@ -2655,24 +2520,6 @@
             },
             "user": {
               "columns": {
-                "accessCasa": {
-                  "codecId": "pg/bool@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nativeType": "bool",
-                  "nullable": false
-                },
-                "accessTacuba": {
-                  "codecId": "pg/bool@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nativeType": "bool",
-                  "nullable": false
-                },
                 "active": {
                   "codecId": "pg/bool@1",
                   "default": {
@@ -2747,13 +2594,6 @@
             }
           },
           "valueSet": {
-            "Modulo": {
-              "kind": "valueSet",
-              "values": [
-                "tacuba",
-                "casa"
-              ]
-            },
             "PeriodoPreset": {
               "kind": "valueSet",
               "values": [
@@ -2763,6 +2603,21 @@
                 "anio_actual",
                 "todo"
               ]
+            },
+            "RolProyecto": {
+              "kind": "valueSet",
+              "values": [
+                "dueno",
+                "editor",
+                "lector"
+              ]
+            },
+            "TipoMovimiento": {
+              "kind": "valueSet",
+              "values": [
+                "ingreso",
+                "gasto"
+              ]
             }
           }
         },
@@ -2770,10 +2625,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "db6a984f13ee94b947f9280fb71e9b7364d1614df74dc414718f456b538d59a8"
+    "storageHash": "9b4a4b183bed27c357f992fa7391f52b3433cc1969834e87fcc19474885a1af9"
   },
   "execution": {
-    "executionHash": "e6b8f4a4da4a50dc5d43e65e6e8bfe82ea2e4e2d489233826c8e7cd4e3cf149a",
+    "executionHash": "6ab3644ecbfda9581b7ec94a818cfc4a0f48596b99eddd37cebd93d2f37fa1af",
     "mutations": {
       "defaults": [
         {
@@ -2803,7 +2658,7 @@
           "ref": {
             "column": "updatedAt",
             "namespace": "public",
-            "table": "compraCasa"
+            "table": "corte"
           }
         },
         {
@@ -2818,7 +2673,7 @@
           "ref": {
             "column": "updatedAt",
             "namespace": "public",
-            "table": "corteCasa"
+            "table": "movimiento"
           }
         },
         {
@@ -2833,7 +2688,7 @@
           "ref": {
             "column": "updatedAt",
             "namespace": "public",
-            "table": "corteTacuba"
+            "table": "participante"
           }
         },
         {
@@ -2848,52 +2703,7 @@
           "ref": {
             "column": "updatedAt",
             "namespace": "public",
-            "table": "gastoTacuba"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "column": "updatedAt",
-            "namespace": "public",
-            "table": "ingreso"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "column": "updatedAt",
-            "namespace": "public",
-            "table": "participanteCasa"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "column": "updatedAt",
-            "namespace": "public",
-            "table": "persona"
+            "table": "proyecto"
           }
         },
         {

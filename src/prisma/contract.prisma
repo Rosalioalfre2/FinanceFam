@@ -1,9 +1,16 @@
 // use prisma-next
 
-enum Modulo {
+enum RolProyecto {
   @@type("pg/text@1")
-  tacuba = "tacuba"
-  casa   = "casa"
+  dueno  = "dueno"
+  editor = "editor"
+  lector = "lector"
+}
+
+enum TipoMovimiento {
+  @@type("pg/text@1")
+  ingreso = "ingreso"
+  gasto   = "gasto"
 }
 
 enum PeriodoPreset {
@@ -21,32 +28,144 @@ model User {
   passwordHash String
   name         String
   isAdmin      Boolean  @default(false)
-  accessTacuba Boolean  @default(false)
-  accessCasa   Boolean  @default(false)
   active       Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    temporal.updatedAt()
 
-  cortesCreados       CorteCasa[]
-  cortesTacubaCreados CorteTacuba[]
+  proyectosCreados    Proyecto[]
+  membresias          MiembroProyecto[]
+  cortesProyecto      Corte[]
+}
+
+// ── Proyectos (modelo generico, reemplaza Tacuba/Casa) ──
+
+model Proyecto {
+  id               Int      @id @default(autoincrement())
+  nombre           String
+  emoji            String   @default("📁")
+  descripcion      String?
+  presupuestoCents Int?
+  usaCortes        Boolean  @default(false)
+  dividirGastos    Boolean  @default(false)
+  createdById      Int
+  createdBy        User     @relation(fields: [createdById], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        temporal.updatedAt()
+
+  miembros      MiembroProyecto[]
+  categorias    Categoria[]
+  participantes Participante[]
+  movimientos   Movimiento[]
+  cortes        Corte[]
+  reportSettings ReportSettings[]
+
+  @@index([createdById])
+}
+
+model MiembroProyecto {
+  id         Int         @id @default(autoincrement())
+  proyectoId Int
+  proyecto   Proyecto    @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rol        RolProyecto
+  createdAt  DateTime    @default(now())
+
+  @@unique([proyectoId, userId])
+  @@index([userId])
+}
+
+model Participante {
+  id         Int      @id @default(autoincrement())
+  proyectoId Int
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  nombre     String
+  emoji      String   @default("👤")
+  createdAt  DateTime @default(now())
+  updatedAt  temporal.updatedAt()
+
+  movimientos     Movimiento[]
+  participaciones MovimientoParticipante[]
+
+  @@unique([proyectoId, nombre])
+}
+
+model Corte {
+  id          Int       @id @default(autoincrement())
+  proyectoId  Int
+  proyecto    Proyecto  @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  nombre      String?
+  startDate   DateTime
+  endDate     DateTime
+  closedAt    DateTime?
+  createdById Int
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.updatedAt()
+
+  movimientos Movimiento[]
+
+  @@index([proyectoId])
+  @@index([startDate, endDate])
+}
+
+model Movimiento {
+  id             Int            @id @default(autoincrement())
+  proyectoId     Int
+  proyecto       Proyecto       @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  tipo           TipoMovimiento
+  montoCents     Int
+  fecha          DateTime
+  descripcion    String?
+  comentario     String?
+  fotoUrl        String?
+  categoriaId    Int?
+  categoria      Categoria?     @relation(fields: [categoriaId], references: [id])
+  subcategoriaId Int?
+  subcategoria   Subcategoria?  @relation(fields: [subcategoriaId], references: [id])
+  participanteId Int?
+  participante   Participante?  @relation(fields: [participanteId], references: [id])
+  corteId        Int?
+  corte          Corte?         @relation(fields: [corteId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      temporal.updatedAt()
+
+  divisiones MovimientoParticipante[]
+
+  @@index([proyectoId, fecha])
+  @@index([categoriaId])
+  @@index([participanteId])
+  @@index([corteId])
+}
+
+model MovimientoParticipante {
+  id             Int          @id @default(autoincrement())
+  movimientoId   Int
+  movimiento     Movimiento   @relation(fields: [movimientoId], references: [id], onDelete: Cascade)
+  participanteId Int
+  participante   Participante @relation(fields: [participanteId], references: [id])
+  createdAt      DateTime     @default(now())
+
+  @@unique([movimientoId, participanteId])
+  @@index([participanteId])
 }
 
 // ── Catalogo (compartido, escalable a futuras apps) ──
 
 model Categoria {
   id        Int      @id @default(autoincrement())
-  modulo    Modulo
+  proyectoId Int
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  presupuestoCents Int?
   nombre    String
   emoji     String
   createdAt DateTime @default(now())
   updatedAt temporal.updatedAt()
 
   subcategorias Subcategoria[]
-  gastosTacuba  GastoTacuba[]
-  comprasCasa   CompraCasa[]
+  movimientos   Movimiento[]
 
-  @@unique([modulo, nombre])
-  @@index([modulo])
+  @@unique([proyectoId, nombre])
 }
 
 model Subcategoria {
@@ -58,151 +177,18 @@ model Subcategoria {
   createdAt   DateTime  @default(now())
   updatedAt   temporal.updatedAt()
 
-  gastosTacuba GastoTacuba[]
-  comprasCasa  CompraCasa[]
+  movimientos  Movimiento[]
 
   @@unique([categoriaId, nombre])
   @@index([categoriaId])
-}
-
-// ── Tacuba ──────────────────────────────────────────
-
-model Persona {
-  id        Int      @id @default(autoincrement())
-  nombre    String   @unique
-  emoji     String   @default("👤")
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
-
-  ingresos Ingreso[]
-}
-
-model Ingreso {
-  id         Int          @id @default(autoincrement())
-  montoCents Int
-  personaId  Int
-  persona    Persona      @relation(fields: [personaId], references: [id])
-  fecha      DateTime
-  comentario String?
-  fotoUrl    String?
-  corteId    Int?
-  corte      CorteTacuba? @relation(fields: [corteId], references: [id])
-  createdAt  DateTime     @default(now())
-  updatedAt  temporal.updatedAt()
-
-  @@index([personaId])
-  @@index([fecha])
-  @@index([corteId])
-}
-
-model GastoTacuba {
-  id             Int           @id @default(autoincrement())
-  montoCents     Int
-  fecha          DateTime
-  comentario     String?
-  fotoUrl        String?
-  categoriaId    Int
-  categoria      Categoria     @relation(fields: [categoriaId], references: [id])
-  subcategoriaId Int?
-  subcategoria   Subcategoria? @relation(fields: [subcategoriaId], references: [id])
-  corteId        Int?
-  corte          CorteTacuba?  @relation(fields: [corteId], references: [id])
-  createdAt      DateTime      @default(now())
-  updatedAt      temporal.updatedAt()
-
-  @@index([categoriaId])
-  @@index([subcategoriaId])
-  @@index([fecha])
-  @@index([corteId])
-}
-
-model CorteTacuba {
-  id          Int       @id @default(autoincrement())
-  startDate   DateTime
-  endDate     DateTime
-  closedAt    DateTime?
-  createdById Int
-  createdBy   User      @relation(fields: [createdById], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   temporal.updatedAt()
-
-  ingresos Ingreso[]
-  gastos   GastoTacuba[]
-
-  @@index([startDate, endDate])
-}
-
-// ── Casa ────────────────────────────────────────────
-
-model ParticipanteCasa {
-  id        Int      @id @default(autoincrement())
-  nombre    String   @unique
-  emoji     String   @default("👤")
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
-
-  compras         CompraCasa[]
-  participaciones CompraCasaParticipante[]
-}
-
-model CorteCasa {
-  id          Int       @id @default(autoincrement())
-  startDate   DateTime
-  endDate     DateTime
-  closedAt    DateTime?
-  createdById Int
-  createdBy   User      @relation(fields: [createdById], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   temporal.updatedAt()
-
-  compras     CompraCasa[]
-
-  @@index([startDate, endDate])
-}
-
-model CompraCasa {
-  id             Int           @id @default(autoincrement())
-  montoCents     Int
-  descripcion    String
-  fecha          DateTime
-  comentario     String?
-  fotoUrl        String?
-  compradorId    Int
-  comprador      ParticipanteCasa @relation(fields: [compradorId], references: [id])
-  categoriaId    Int
-  categoria      Categoria     @relation(fields: [categoriaId], references: [id])
-  subcategoriaId Int?
-  subcategoria   Subcategoria? @relation(fields: [subcategoriaId], references: [id])
-  corteId        Int?
-  corte          CorteCasa?    @relation(fields: [corteId], references: [id])
-  createdAt      DateTime      @default(now())
-  updatedAt      temporal.updatedAt()
-
-  participantes  CompraCasaParticipante[]
-
-  @@index([compradorId])
-  @@index([categoriaId])
-  @@index([corteId])
-  @@index([fecha])
-}
-
-model CompraCasaParticipante {
-  id            Int              @id @default(autoincrement())
-  compraId      Int
-  compra        CompraCasa       @relation(fields: [compraId], references: [id], onDelete: Cascade)
-  participanteId Int
-  participante  ParticipanteCasa @relation(fields: [participanteId], references: [id])
-  createdAt     DateTime         @default(now())
-
-  @@unique([compraId, participanteId])
-  @@index([participanteId])
 }
 
 // ── Reportes ────────────────────────────────────────
 
 model ReportSettings {
   id        Int           @id @default(autoincrement())
-  modulo    Modulo        @unique
+  proyectoId Int          @unique
+  proyecto   Proyecto     @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
   periodo   PeriodoPreset @default(mes_actual)
   createdAt DateTime      @default(now())
   updatedAt temporal.updatedAt()

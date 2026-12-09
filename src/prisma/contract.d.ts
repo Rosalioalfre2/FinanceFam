@@ -30,9 +30,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'db6a984f13ee94b947f9280fb71e9b7364d1614df74dc414718f456b538d59a8'>;
+  StorageHashBase<'9b4a4b183bed27c357f992fa7391f52b3433cc1969834e87fcc19474885a1af9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'e6b8f4a4da4a50dc5d43e65e6e8bfe82ea2e4e2d489233826c8e7cd4e3cf149a'>;
+  ExecutionHashBase<'6ab3644ecbfda9581b7ec94a818cfc4a0f48596b99eddd37cebd93d2f37fa1af'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -49,90 +49,76 @@ export type FieldOutputTypes = {
   readonly public: {
     readonly Categoria: {
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly modulo: 'tacuba' | 'casa';
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['output'] | null;
       readonly nombre: CodecTypes['pg/text@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly CompraCasa: {
+    readonly Corte: {
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly nombre: CodecTypes['pg/text@1']['output'] | null;
+      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
+      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
+      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
+      readonly createdById: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
+    };
+    readonly MiembroProyecto: {
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+      readonly rol: 'dueno' | 'editor' | 'lector';
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+    };
+    readonly Movimiento: {
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly tipo: 'ingreso' | 'gasto';
       readonly montoCents: CodecTypes['pg/int4@1']['output'];
-      readonly descripcion: CodecTypes['pg/text@1']['output'];
       readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
       readonly comentario: CodecTypes['pg/text@1']['output'] | null;
       readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly compradorId: CodecTypes['pg/int4@1']['output'];
-      readonly categoriaId: CodecTypes['pg/int4@1']['output'];
+      readonly categoriaId: CodecTypes['pg/int4@1']['output'] | null;
       readonly subcategoriaId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly participanteId: CodecTypes['pg/int4@1']['output'] | null;
       readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly CompraCasaParticipante: {
+    readonly MovimientoParticipante: {
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly compraId: CodecTypes['pg/int4@1']['output'];
+      readonly movimientoId: CodecTypes['pg/int4@1']['output'];
       readonly participanteId: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly CorteCasa: {
+    readonly Participante: {
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
-      readonly createdById: CodecTypes['pg/int4@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly CorteTacuba: {
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
-      readonly createdById: CodecTypes['pg/int4@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly GastoTacuba: {
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly montoCents: CodecTypes['pg/int4@1']['output'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
-      readonly comentario: CodecTypes['pg/text@1']['output'] | null;
-      readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly categoriaId: CodecTypes['pg/int4@1']['output'];
-      readonly subcategoriaId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly Ingreso: {
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly montoCents: CodecTypes['pg/int4@1']['output'];
-      readonly personaId: CodecTypes['pg/int4@1']['output'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
-      readonly comentario: CodecTypes['pg/text@1']['output'] | null;
-      readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly ParticipanteCasa: {
-      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly nombre: CodecTypes['pg/text@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly Persona: {
+    readonly Proyecto: {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly nombre: CodecTypes['pg/text@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['output'] | null;
+      readonly usaCortes: CodecTypes['pg/bool@1']['output'];
+      readonly dividirGastos: CodecTypes['pg/bool@1']['output'];
+      readonly createdById: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
     readonly ReportSettings: {
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly modulo: 'tacuba' | 'casa';
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly periodo:
         'ultimos_7_dias' | 'ultimos_30_dias' | 'mes_actual' | 'anio_actual' | 'todo';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
@@ -152,8 +138,6 @@ export type FieldOutputTypes = {
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly isAdmin: CodecTypes['pg/bool@1']['output'];
-      readonly accessTacuba: CodecTypes['pg/bool@1']['output'];
-      readonly accessCasa: CodecTypes['pg/bool@1']['output'];
       readonly active: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
@@ -164,90 +148,76 @@ export type FieldInputTypes = {
   readonly public: {
     readonly Categoria: {
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly modulo: 'tacuba' | 'casa';
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['input'] | null;
       readonly nombre: CodecTypes['pg/text@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly CompraCasa: {
+    readonly Corte: {
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly nombre: CodecTypes['pg/text@1']['input'] | null;
+      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
+      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
+      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
+      readonly createdById: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
+    };
+    readonly MiembroProyecto: {
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+      readonly rol: 'dueno' | 'editor' | 'lector';
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+    };
+    readonly Movimiento: {
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly tipo: 'ingreso' | 'gasto';
       readonly montoCents: CodecTypes['pg/int4@1']['input'];
-      readonly descripcion: CodecTypes['pg/text@1']['input'];
       readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
       readonly comentario: CodecTypes['pg/text@1']['input'] | null;
       readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly compradorId: CodecTypes['pg/int4@1']['input'];
-      readonly categoriaId: CodecTypes['pg/int4@1']['input'];
+      readonly categoriaId: CodecTypes['pg/int4@1']['input'] | null;
       readonly subcategoriaId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly participanteId: CodecTypes['pg/int4@1']['input'] | null;
       readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly CompraCasaParticipante: {
+    readonly MovimientoParticipante: {
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly compraId: CodecTypes['pg/int4@1']['input'];
+      readonly movimientoId: CodecTypes['pg/int4@1']['input'];
       readonly participanteId: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly CorteCasa: {
+    readonly Participante: {
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
-      readonly createdById: CodecTypes['pg/int4@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly CorteTacuba: {
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
-      readonly createdById: CodecTypes['pg/int4@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly GastoTacuba: {
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly montoCents: CodecTypes['pg/int4@1']['input'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
-      readonly comentario: CodecTypes['pg/text@1']['input'] | null;
-      readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly categoriaId: CodecTypes['pg/int4@1']['input'];
-      readonly subcategoriaId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly Ingreso: {
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly montoCents: CodecTypes['pg/int4@1']['input'];
-      readonly personaId: CodecTypes['pg/int4@1']['input'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
-      readonly comentario: CodecTypes['pg/text@1']['input'] | null;
-      readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly ParticipanteCasa: {
-      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly nombre: CodecTypes['pg/text@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly Persona: {
+    readonly Proyecto: {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly nombre: CodecTypes['pg/text@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['input'] | null;
+      readonly usaCortes: CodecTypes['pg/bool@1']['input'];
+      readonly dividirGastos: CodecTypes['pg/bool@1']['input'];
+      readonly createdById: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
     readonly ReportSettings: {
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly modulo: 'tacuba' | 'casa';
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly periodo:
         'ultimos_7_dias' | 'ultimos_30_dias' | 'mes_actual' | 'anio_actual' | 'todo';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
@@ -267,8 +237,6 @@ export type FieldInputTypes = {
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly isAdmin: CodecTypes['pg/bool@1']['input'];
-      readonly accessTacuba: CodecTypes['pg/bool@1']['input'];
-      readonly accessCasa: CodecTypes['pg/bool@1']['input'];
       readonly active: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
@@ -281,91 +249,77 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly modulo: 'tacuba' | 'casa';
       readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['output'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly compraCasa: {
-      readonly categoriaId: CodecTypes['pg/int4@1']['output'];
+    readonly corte: {
+      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly createdById: CodecTypes['pg/int4@1']['output'];
+      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly nombre: CodecTypes['pg/text@1']['output'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
+    };
+    readonly miembroProyecto: {
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
+      readonly rol: 'dueno' | 'editor' | 'lector';
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly movimiento: {
+      readonly categoriaId: CodecTypes['pg/int4@1']['output'] | null;
       readonly comentario: CodecTypes['pg/text@1']['output'] | null;
-      readonly compradorId: CodecTypes['pg/int4@1']['output'];
       readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly descripcion: CodecTypes['pg/text@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
       readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
       readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly montoCents: CodecTypes['pg/int4@1']['output'];
+      readonly participanteId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly subcategoriaId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly tipo: 'ingreso' | 'gasto';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly compraCasaParticipante: {
-      readonly compraId: CodecTypes['pg/int4@1']['output'];
+    readonly movimientoParticipante: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly movimientoId: CodecTypes['pg/int4@1']['output'];
       readonly participanteId: CodecTypes['pg/int4@1']['output'];
     };
-    readonly corteCasa: {
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly createdById: CodecTypes['pg/int4@1']['output'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly corteTacuba: {
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly createdById: CodecTypes['pg/int4@1']['output'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly gastoTacuba: {
-      readonly categoriaId: CodecTypes['pg/int4@1']['output'];
-      readonly comentario: CodecTypes['pg/text@1']['output'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
-      readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly montoCents: CodecTypes['pg/int4@1']['output'];
-      readonly subcategoriaId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly ingreso: {
-      readonly comentario: CodecTypes['pg/text@1']['output'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['output'];
-      readonly fotoUrl: CodecTypes['pg/text@1']['output'] | null;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly montoCents: CodecTypes['pg/int4@1']['output'];
-      readonly personaId: CodecTypes['pg/int4@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-    };
-    readonly participanteCasa: {
+    readonly participante: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
-    readonly persona: {
+    readonly proyecto: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly createdById: CodecTypes['pg/int4@1']['output'];
+      readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
+      readonly dividirGastos: CodecTypes['pg/bool@1']['output'];
       readonly emoji: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly nombre: CodecTypes['pg/text@1']['output'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly usaCortes: CodecTypes['pg/bool@1']['output'];
     };
     readonly reportSettings: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly modulo: 'tacuba' | 'casa';
       readonly periodo:
         'ultimos_7_dias' | 'ultimos_30_dias' | 'mes_actual' | 'anio_actual' | 'todo';
+      readonly proyectoId: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
     readonly subcategoria: {
@@ -377,8 +331,6 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
     readonly user: {
-      readonly accessCasa: CodecTypes['pg/bool@1']['output'];
-      readonly accessTacuba: CodecTypes['pg/bool@1']['output'];
       readonly active: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -396,91 +348,77 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly modulo: 'tacuba' | 'casa';
       readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['input'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly compraCasa: {
-      readonly categoriaId: CodecTypes['pg/int4@1']['input'];
+    readonly corte: {
+      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly createdById: CodecTypes['pg/int4@1']['input'];
+      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly nombre: CodecTypes['pg/text@1']['input'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
+    };
+    readonly miembroProyecto: {
+      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
+      readonly rol: 'dueno' | 'editor' | 'lector';
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly movimiento: {
+      readonly categoriaId: CodecTypes['pg/int4@1']['input'] | null;
       readonly comentario: CodecTypes['pg/text@1']['input'] | null;
-      readonly compradorId: CodecTypes['pg/int4@1']['input'];
       readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly descripcion: CodecTypes['pg/text@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
       readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
       readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly montoCents: CodecTypes['pg/int4@1']['input'];
+      readonly participanteId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly subcategoriaId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly tipo: 'ingreso' | 'gasto';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly compraCasaParticipante: {
-      readonly compraId: CodecTypes['pg/int4@1']['input'];
+    readonly movimientoParticipante: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly movimientoId: CodecTypes['pg/int4@1']['input'];
       readonly participanteId: CodecTypes['pg/int4@1']['input'];
     };
-    readonly corteCasa: {
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly createdById: CodecTypes['pg/int4@1']['input'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly corteTacuba: {
-      readonly closedAt: CodecTypes['pg/timestamptz@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly createdById: CodecTypes['pg/int4@1']['input'];
-      readonly endDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly startDate: CodecTypes['pg/timestamptz@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly gastoTacuba: {
-      readonly categoriaId: CodecTypes['pg/int4@1']['input'];
-      readonly comentario: CodecTypes['pg/text@1']['input'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
-      readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly montoCents: CodecTypes['pg/int4@1']['input'];
-      readonly subcategoriaId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly ingreso: {
-      readonly comentario: CodecTypes['pg/text@1']['input'] | null;
-      readonly corteId: CodecTypes['pg/int4@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly fecha: CodecTypes['pg/timestamptz@1']['input'];
-      readonly fotoUrl: CodecTypes['pg/text@1']['input'] | null;
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly montoCents: CodecTypes['pg/int4@1']['input'];
-      readonly personaId: CodecTypes['pg/int4@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-    };
-    readonly participanteCasa: {
+    readonly participante: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
-    readonly persona: {
+    readonly proyecto: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly createdById: CodecTypes['pg/int4@1']['input'];
+      readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
+      readonly dividirGastos: CodecTypes['pg/bool@1']['input'];
       readonly emoji: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly nombre: CodecTypes['pg/text@1']['input'];
+      readonly presupuestoCents: CodecTypes['pg/int4@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly usaCortes: CodecTypes['pg/bool@1']['input'];
     };
     readonly reportSettings: {
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly modulo: 'tacuba' | 'casa';
       readonly periodo:
         'ultimos_7_dias' | 'ultimos_30_dias' | 'mes_actual' | 'anio_actual' | 'todo';
+      readonly proyectoId: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
     readonly subcategoria: {
@@ -492,8 +430,6 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
     readonly user: {
-      readonly accessCasa: CodecTypes['pg/bool@1']['input'];
-      readonly accessTacuba: CodecTypes['pg/bool@1']['input'];
       readonly active: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -533,10 +469,15 @@ type ContractBase = Omit<
                     readonly expression: 'autoincrement()';
                   };
                 };
-                readonly modulo: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
+                readonly proyectoId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                };
+                readonly presupuestoCents: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                 };
                 readonly nombre: {
                   readonly nativeType: 'text';
@@ -561,18 +502,31 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['modulo', 'nombre'] }];
+              uniques: readonly [{ readonly columns: readonly ['proyectoId', 'nombre'] }];
               indexes: readonly [
                 {
-                  readonly name: 'categoria_modulo_idx_4244472c';
-                  readonly prefix: 'categoria_modulo_idx';
-                  readonly columns: readonly ['modulo'];
+                  readonly name: 'categoria_proyectoId_idx_41f8efc2';
+                  readonly prefix: 'categoria_proyectoId_idx';
+                  readonly columns: readonly ['proyectoId'];
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'categoria';
+                    readonly columns: readonly ['proyectoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
-            readonly compraCasa: {
+            readonly corte: {
               columns: {
                 readonly id: {
                   readonly nativeType: 'int4';
@@ -583,20 +537,208 @@ type ContractBase = Omit<
                     readonly expression: 'autoincrement()';
                   };
                 };
-                readonly montoCents: {
+                readonly proyectoId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
-                readonly descripcion: {
+                readonly nombre: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly startDate: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                };
+                readonly endDate: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                };
+                readonly closedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: true;
+                };
+                readonly createdById: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'corte_proyectoId_idx_41f8efc2';
+                  readonly prefix: 'corte_proyectoId_idx';
+                  readonly columns: readonly ['proyectoId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'corte_startDate_endDate_idx_c734dcfc';
+                  readonly prefix: 'corte_startDate_endDate_idx';
+                  readonly columns: readonly ['startDate', 'endDate'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'corte_createdById_idx_8bf640ed';
+                  readonly prefix: 'corte_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'corte';
+                    readonly columns: readonly ['proyectoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'corte';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly miembroProyecto: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly proyectoId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly rol: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['proyectoId', 'userId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'miembroProyecto_userId_idx_a489d58a';
+                  readonly prefix: 'miembroProyecto_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'miembroProyecto_proyectoId_idx_41f8efc2';
+                  readonly prefix: 'miembroProyecto_proyectoId_idx';
+                  readonly columns: readonly ['proyectoId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'miembroProyecto';
+                    readonly columns: readonly ['proyectoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'miembroProyecto';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly movimiento: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly proyectoId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly tipo: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly montoCents: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
                 readonly fecha: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz@1';
                   readonly nullable: false;
+                };
+                readonly descripcion: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly comentario: {
                   readonly nativeType: 'text';
@@ -608,17 +750,17 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
-                readonly compradorId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
                 readonly categoriaId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                 };
                 readonly subcategoriaId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly participanteId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -644,32 +786,38 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'compraCasa_compradorId_idx_d989c26e';
-                  readonly prefix: 'compraCasa_compradorId_idx';
-                  readonly columns: readonly ['compradorId'];
+                  readonly name: 'movimiento_proyectoId_fecha_idx_8984f111';
+                  readonly prefix: 'movimiento_proyectoId_fecha_idx';
+                  readonly columns: readonly ['proyectoId', 'fecha'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'compraCasa_categoriaId_idx_63b46427';
-                  readonly prefix: 'compraCasa_categoriaId_idx';
+                  readonly name: 'movimiento_categoriaId_idx_63b46427';
+                  readonly prefix: 'movimiento_categoriaId_idx';
                   readonly columns: readonly ['categoriaId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'compraCasa_corteId_idx_0aa9c7de';
-                  readonly prefix: 'compraCasa_corteId_idx';
+                  readonly name: 'movimiento_participanteId_idx_b0b25538';
+                  readonly prefix: 'movimiento_participanteId_idx';
+                  readonly columns: readonly ['participanteId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'movimiento_corteId_idx_0aa9c7de';
+                  readonly prefix: 'movimiento_corteId_idx';
                   readonly columns: readonly ['corteId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'compraCasa_fecha_idx_04cb6962';
-                  readonly prefix: 'compraCasa_fecha_idx';
-                  readonly columns: readonly ['fecha'];
+                  readonly name: 'movimiento_proyectoId_idx_41f8efc2';
+                  readonly prefix: 'movimiento_proyectoId_idx';
+                  readonly columns: readonly ['proyectoId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'compraCasa_subcategoriaId_idx_5399da6b';
-                  readonly prefix: 'compraCasa_subcategoriaId_idx';
+                  readonly name: 'movimiento_subcategoriaId_idx_5399da6b';
+                  readonly prefix: 'movimiento_subcategoriaId_idx';
                   readonly columns: readonly ['subcategoriaId'];
                   readonly unique: false;
                 },
@@ -678,19 +826,19 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasa';
-                    readonly columns: readonly ['compradorId'];
+                    readonly tableName: 'movimiento';
+                    readonly columns: readonly ['proyectoId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'participanteCasa';
+                    readonly tableName: 'proyecto';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasa';
+                    readonly tableName: 'movimiento';
                     readonly columns: readonly ['categoriaId'];
                   };
                   readonly target: {
@@ -702,7 +850,7 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasa';
+                    readonly tableName: 'movimiento';
                     readonly columns: readonly ['subcategoriaId'];
                   };
                   readonly target: {
@@ -714,18 +862,30 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasa';
+                    readonly tableName: 'movimiento';
+                    readonly columns: readonly ['participanteId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'participante';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'movimiento';
                     readonly columns: readonly ['corteId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'corteCasa';
+                    readonly tableName: 'corte';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly compraCasaParticipante: {
+            readonly movimientoParticipante: {
               columns: {
                 readonly id: {
                   readonly nativeType: 'int4';
@@ -736,7 +896,7 @@ type ContractBase = Omit<
                     readonly expression: 'autoincrement()';
                   };
                 };
-                readonly compraId: {
+                readonly movimientoId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -754,18 +914,18 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['compraId', 'participanteId'] }];
+              uniques: readonly [{ readonly columns: readonly ['movimientoId', 'participanteId'] }];
               indexes: readonly [
                 {
-                  readonly name: 'compraCasaParticipante_participanteId_idx_b0b25538';
-                  readonly prefix: 'compraCasaParticipante_participanteId_idx';
+                  readonly name: 'movimientoParticipante_participanteId_idx_b0b25538';
+                  readonly prefix: 'movimientoParticipante_participanteId_idx';
                   readonly columns: readonly ['participanteId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'compraCasaParticipante_compraId_idx_d088a211';
-                  readonly prefix: 'compraCasaParticipante_compraId_idx';
-                  readonly columns: readonly ['compraId'];
+                  readonly name: 'movimientoParticipante_movimientoId_idx_cf1459a7';
+                  readonly prefix: 'movimientoParticipante_movimientoId_idx';
+                  readonly columns: readonly ['movimientoId'];
                   readonly unique: false;
                 },
               ];
@@ -773,30 +933,30 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasaParticipante';
-                    readonly columns: readonly ['compraId'];
+                    readonly tableName: 'movimientoParticipante';
+                    readonly columns: readonly ['movimientoId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasa';
+                    readonly tableName: 'movimiento';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'compraCasaParticipante';
+                    readonly tableName: 'movimientoParticipante';
                     readonly columns: readonly ['participanteId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'participanteCasa';
+                    readonly tableName: 'participante';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly corteCasa: {
+            readonly participante: {
               columns: {
                 readonly id: {
                   readonly nativeType: 'int4';
@@ -807,380 +967,10 @@ type ContractBase = Omit<
                     readonly expression: 'autoincrement()';
                   };
                 };
-                readonly startDate: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly endDate: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly closedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: true;
-                };
-                readonly createdById: {
+                readonly proyectoId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'corteCasa_startDate_endDate_idx_c734dcfc';
-                  readonly prefix: 'corteCasa_startDate_endDate_idx';
-                  readonly columns: readonly ['startDate', 'endDate'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'corteCasa_createdById_idx_8bf640ed';
-                  readonly prefix: 'corteCasa_createdById_idx';
-                  readonly columns: readonly ['createdById'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'corteCasa';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly corteTacuba: {
-              columns: {
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly startDate: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly endDate: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly closedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: true;
-                };
-                readonly createdById: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'corteTacuba_startDate_endDate_idx_c734dcfc';
-                  readonly prefix: 'corteTacuba_startDate_endDate_idx';
-                  readonly columns: readonly ['startDate', 'endDate'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'corteTacuba_createdById_idx_8bf640ed';
-                  readonly prefix: 'corteTacuba_createdById_idx';
-                  readonly columns: readonly ['createdById'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'corteTacuba';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly gastoTacuba: {
-              columns: {
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly montoCents: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly fecha: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly comentario: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly fotoUrl: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly categoriaId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly subcategoriaId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                };
-                readonly corteId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'gastoTacuba_categoriaId_idx_63b46427';
-                  readonly prefix: 'gastoTacuba_categoriaId_idx';
-                  readonly columns: readonly ['categoriaId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'gastoTacuba_subcategoriaId_idx_5399da6b';
-                  readonly prefix: 'gastoTacuba_subcategoriaId_idx';
-                  readonly columns: readonly ['subcategoriaId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'gastoTacuba_fecha_idx_04cb6962';
-                  readonly prefix: 'gastoTacuba_fecha_idx';
-                  readonly columns: readonly ['fecha'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'gastoTacuba_corteId_idx_0aa9c7de';
-                  readonly prefix: 'gastoTacuba_corteId_idx';
-                  readonly columns: readonly ['corteId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'gastoTacuba';
-                    readonly columns: readonly ['categoriaId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'categoria';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'gastoTacuba';
-                    readonly columns: readonly ['subcategoriaId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'subcategoria';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'gastoTacuba';
-                    readonly columns: readonly ['corteId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'corteTacuba';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly ingreso: {
-              columns: {
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly montoCents: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly personaId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly fecha: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-                readonly comentario: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly fotoUrl: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly corteId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'ingreso_personaId_idx_758ca1fb';
-                  readonly prefix: 'ingreso_personaId_idx';
-                  readonly columns: readonly ['personaId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'ingreso_fecha_idx_04cb6962';
-                  readonly prefix: 'ingreso_fecha_idx';
-                  readonly columns: readonly ['fecha'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'ingreso_corteId_idx_0aa9c7de';
-                  readonly prefix: 'ingreso_corteId_idx';
-                  readonly columns: readonly ['corteId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ingreso';
-                    readonly columns: readonly ['personaId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'persona';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ingreso';
-                    readonly columns: readonly ['corteId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'corteTacuba';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly participanteCasa: {
-              columns: {
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
                 };
                 readonly nombre: {
                   readonly nativeType: 'text';
@@ -1209,11 +999,31 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['nombre'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['proyectoId', 'nombre'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'participante_proyectoId_idx_41f8efc2';
+                  readonly prefix: 'participante_proyectoId_idx';
+                  readonly columns: readonly ['proyectoId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'participante';
+                    readonly columns: readonly ['proyectoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
-            readonly persona: {
+            readonly proyecto: {
               columns: {
                 readonly id: {
                   readonly nativeType: 'int4';
@@ -1235,8 +1045,41 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', '👤'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', '📁'>;
                   };
+                };
+                readonly descripcion: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly presupuestoCents: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly usaCortes: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly dividirGastos: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly createdById: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
                 };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
@@ -1251,9 +1094,29 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['nombre'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'proyecto_createdById_idx_8bf640ed';
+                  readonly prefix: 'proyecto_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly reportSettings: {
               columns: {
@@ -1266,9 +1129,9 @@ type ContractBase = Omit<
                     readonly expression: 'autoincrement()';
                   };
                 };
-                readonly modulo: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
+                readonly proyectoId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
                 readonly periodo: {
@@ -1293,9 +1156,22 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['modulo'] }];
+              uniques: readonly [{ readonly columns: readonly ['proyectoId'] }];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'reportSettings';
+                    readonly columns: readonly ['proyectoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly subcategoria: {
               columns: {
@@ -1395,24 +1271,6 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
-                readonly accessTacuba: {
-                  readonly nativeType: 'bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
-                };
-                readonly accessCasa: {
-                  readonly nativeType: 'bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
-                };
                 readonly active: {
                   readonly nativeType: 'bool';
                   readonly codecId: 'pg/bool@1';
@@ -1441,10 +1299,6 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
-            readonly Modulo: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['tacuba', 'casa'];
-            };
             readonly PeriodoPreset: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -1454,6 +1308,14 @@ type ContractBase = Omit<
                 'anio_actual',
                 'todo',
               ];
+            };
+            readonly RolProyecto: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['dueno', 'editor', 'lector'];
+            };
+            readonly TipoMovimiento: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ingreso', 'gasto'];
             };
           };
         };
@@ -1467,33 +1329,28 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly proyecto: { readonly namespace: 'public' & NamespaceId; readonly model: 'Proyecto' };
+    readonly miembroProyecto: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MiembroProyecto';
+    };
+    readonly participante: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Participante';
+    };
+    readonly corte: { readonly namespace: 'public' & NamespaceId; readonly model: 'Corte' };
+    readonly movimiento: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Movimiento';
+    };
+    readonly movimientoParticipante: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MovimientoParticipante';
+    };
     readonly categoria: { readonly namespace: 'public' & NamespaceId; readonly model: 'Categoria' };
     readonly subcategoria: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Subcategoria';
-    };
-    readonly persona: { readonly namespace: 'public' & NamespaceId; readonly model: 'Persona' };
-    readonly ingreso: { readonly namespace: 'public' & NamespaceId; readonly model: 'Ingreso' };
-    readonly gastoTacuba: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'GastoTacuba';
-    };
-    readonly corteTacuba: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'CorteTacuba';
-    };
-    readonly participanteCasa: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ParticipanteCasa';
-    };
-    readonly corteCasa: { readonly namespace: 'public' & NamespaceId; readonly model: 'CorteCasa' };
-    readonly compraCasa: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'CompraCasa';
-    };
-    readonly compraCasaParticipante: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'CompraCasaParticipante';
     };
     readonly reportSettings: {
       readonly namespace: 'public' & NamespaceId;
@@ -1510,9 +1367,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly modulo: {
+              readonly proyectoId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly presupuestoCents: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly nombre: {
                 readonly nullable: false;
@@ -1532,10 +1393,10 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly comprasCasa: {
+              readonly movimientos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasa';
+                  readonly model: 'Movimiento';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1543,15 +1404,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['categoriaId'];
                 };
               };
-              readonly gastosTacuba: {
+              readonly proyecto: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'GastoTacuba';
+                  readonly model: 'Proyecto';
                 };
-                readonly cardinality: '1:N';
+                readonly cardinality: 'N:1';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['categoriaId'];
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly subcategorias: {
@@ -1571,7 +1432,8 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
-                readonly modulo: { readonly column: 'modulo' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
+                readonly presupuestoCents: { readonly column: 'presupuestoCents' };
                 readonly nombre: { readonly column: 'nombre' };
                 readonly emoji: { readonly column: 'emoji' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -1579,23 +1441,174 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly CompraCasa: {
+          readonly Corte: {
             readonly fields: {
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly proyectoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nombre: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly movimientos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movimiento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['corteId'];
+                };
+              };
+              readonly proyecto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'corte';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
+                readonly nombre: { readonly column: 'nombre' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly MiembroProyecto: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly proyectoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rol: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+            };
+            readonly relations: {
+              readonly proyecto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'miembroProyecto';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
+                readonly userId: { readonly column: 'userId' };
+                readonly rol: { readonly column: 'rol' };
+                readonly createdAt: { readonly column: 'createdAt' };
+              };
+            };
+          };
+          readonly Movimiento: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly proyectoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly montoCents: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly descripcion: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly fecha: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+              readonly descripcion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly comentario: {
                 readonly nullable: true;
@@ -1605,15 +1618,15 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly compradorId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly categoriaId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly subcategoriaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly participanteId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -1642,21 +1655,10 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly comprador: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ParticipanteCasa';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['compradorId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly corte: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CorteCasa';
+                  readonly model: 'Corte';
                 };
                 readonly cardinality: 'N:1';
                 readonly on: {
@@ -1664,15 +1666,37 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly participantes: {
+              readonly divisiones: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasaParticipante';
+                  readonly model: 'MovimientoParticipante';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['compraId'];
+                  readonly targetFields: readonly ['movimientoId'];
+                };
+              };
+              readonly participante: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Participante';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['participanteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly proyecto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly subcategoria: {
@@ -1688,31 +1712,33 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'compraCasa';
+              readonly table: 'movimiento';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
+                readonly tipo: { readonly column: 'tipo' };
                 readonly montoCents: { readonly column: 'montoCents' };
-                readonly descripcion: { readonly column: 'descripcion' };
                 readonly fecha: { readonly column: 'fecha' };
+                readonly descripcion: { readonly column: 'descripcion' };
                 readonly comentario: { readonly column: 'comentario' };
                 readonly fotoUrl: { readonly column: 'fotoUrl' };
-                readonly compradorId: { readonly column: 'compradorId' };
                 readonly categoriaId: { readonly column: 'categoriaId' };
                 readonly subcategoriaId: { readonly column: 'subcategoriaId' };
+                readonly participanteId: { readonly column: 'participanteId' };
                 readonly corteId: { readonly column: 'corteId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
-          readonly CompraCasaParticipante: {
+          readonly MovimientoParticipante: {
             readonly fields: {
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly compraId: {
+              readonly movimientoId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -1726,21 +1752,21 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly compra: {
+              readonly movimiento: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasa';
+                  readonly model: 'Movimiento';
                 };
                 readonly cardinality: 'N:1';
                 readonly on: {
-                  readonly localFields: readonly ['compraId'];
+                  readonly localFields: readonly ['movimientoId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
               readonly participante: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ParticipanteCasa';
+                  readonly model: 'Participante';
                 };
                 readonly cardinality: 'N:1';
                 readonly on: {
@@ -1750,336 +1776,23 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'compraCasaParticipante';
+              readonly table: 'movimientoParticipante';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
-                readonly compraId: { readonly column: 'compraId' };
+                readonly movimientoId: { readonly column: 'movimientoId' };
                 readonly participanteId: { readonly column: 'participanteId' };
                 readonly createdAt: { readonly column: 'createdAt' };
               };
             };
           };
-          readonly CorteCasa: {
+          readonly Participante: {
             readonly fields: {
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly startDate: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly endDate: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly closedAt: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly createdById: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-            };
-            readonly relations: {
-              readonly compras: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasa';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['corteId'];
-                };
-              };
-              readonly createdBy: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['createdById'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'corteCasa';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly id: { readonly column: 'id' };
-                readonly startDate: { readonly column: 'startDate' };
-                readonly endDate: { readonly column: 'endDate' };
-                readonly closedAt: { readonly column: 'closedAt' };
-                readonly createdById: { readonly column: 'createdById' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly CorteTacuba: {
-            readonly fields: {
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly startDate: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly endDate: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly closedAt: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly createdById: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-            };
-            readonly relations: {
-              readonly createdBy: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['createdById'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly gastos: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'GastoTacuba';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['corteId'];
-                };
-              };
-              readonly ingresos: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Ingreso';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['corteId'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'corteTacuba';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly id: { readonly column: 'id' };
-                readonly startDate: { readonly column: 'startDate' };
-                readonly endDate: { readonly column: 'endDate' };
-                readonly closedAt: { readonly column: 'closedAt' };
-                readonly createdById: { readonly column: 'createdById' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly GastoTacuba: {
-            readonly fields: {
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly montoCents: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly fecha: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly comentario: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly fotoUrl: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly categoriaId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly subcategoriaId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly corteId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-            };
-            readonly relations: {
-              readonly categoria: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Categoria';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['categoriaId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly corte: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CorteTacuba';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['corteId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly subcategoria: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Subcategoria';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['subcategoriaId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'gastoTacuba';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly id: { readonly column: 'id' };
-                readonly montoCents: { readonly column: 'montoCents' };
-                readonly fecha: { readonly column: 'fecha' };
-                readonly comentario: { readonly column: 'comentario' };
-                readonly fotoUrl: { readonly column: 'fotoUrl' };
-                readonly categoriaId: { readonly column: 'categoriaId' };
-                readonly subcategoriaId: { readonly column: 'subcategoriaId' };
-                readonly corteId: { readonly column: 'corteId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly Ingreso: {
-            readonly fields: {
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly montoCents: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly personaId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly fecha: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly comentario: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly fotoUrl: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly corteId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
-              };
-            };
-            readonly relations: {
-              readonly corte: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CorteTacuba';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['corteId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly persona: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Persona';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['personaId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'ingreso';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly id: { readonly column: 'id' };
-                readonly montoCents: { readonly column: 'montoCents' };
-                readonly personaId: { readonly column: 'personaId' };
-                readonly fecha: { readonly column: 'fecha' };
-                readonly comentario: { readonly column: 'comentario' };
-                readonly fotoUrl: { readonly column: 'fotoUrl' };
-                readonly corteId: { readonly column: 'corteId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly ParticipanteCasa: {
-            readonly fields: {
-              readonly id: {
+              readonly proyectoId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -2101,21 +1814,10 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly compras: {
+              readonly movimientos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasa';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['compradorId'];
-                };
-              };
-              readonly participaciones: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasaParticipante';
+                  readonly model: 'Movimiento';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2123,12 +1825,35 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['participanteId'];
                 };
               };
+              readonly participaciones: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MovimientoParticipante';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['participanteId'];
+                };
+              };
+              readonly proyecto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
-              readonly table: 'participanteCasa';
+              readonly table: 'participante';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
                 readonly nombre: { readonly column: 'nombre' };
                 readonly emoji: { readonly column: 'emoji' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -2136,7 +1861,7 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly Persona: {
+          readonly Proyecto: {
             readonly fields: {
               readonly id: {
                 readonly nullable: false;
@@ -2150,6 +1875,26 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly descripcion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly presupuestoCents: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly usaCortes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly dividirGastos: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -2160,25 +1905,93 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly ingresos: {
+              readonly categorias: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Ingreso';
+                  readonly model: 'Categoria';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['personaId'];
+                  readonly targetFields: readonly ['proyectoId'];
+                };
+              };
+              readonly cortes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Corte';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proyectoId'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly miembros: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MiembroProyecto';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proyectoId'];
+                };
+              };
+              readonly movimientos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movimiento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proyectoId'];
+                };
+              };
+              readonly participantes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Participante';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proyectoId'];
+                };
+              };
+              readonly reportSettings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ReportSettings';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proyectoId'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'persona';
+              readonly table: 'proyecto';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly nombre: { readonly column: 'nombre' };
                 readonly emoji: { readonly column: 'emoji' };
+                readonly descripcion: { readonly column: 'descripcion' };
+                readonly presupuestoCents: { readonly column: 'presupuestoCents' };
+                readonly usaCortes: { readonly column: 'usaCortes' };
+                readonly dividirGastos: { readonly column: 'dividirGastos' };
+                readonly createdById: { readonly column: 'createdById' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -2190,9 +2003,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly modulo: {
+              readonly proyectoId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly periodo: {
                 readonly nullable: false;
@@ -2207,13 +2020,25 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly proyecto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['proyectoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'reportSettings';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
-                readonly modulo: { readonly column: 'modulo' };
+                readonly proyectoId: { readonly column: 'proyectoId' };
                 readonly periodo: { readonly column: 'periodo' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -2259,21 +2084,10 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly comprasCasa: {
+              readonly movimientos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CompraCasa';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['subcategoriaId'];
-                };
-              };
-              readonly gastosTacuba: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'GastoTacuba';
+                  readonly model: 'Movimiento';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2317,14 +2131,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly accessTacuba: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
-              readonly accessCasa: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
               readonly active: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
@@ -2339,10 +2145,10 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly cortesCreados: {
+              readonly cortesProyecto: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CorteCasa';
+                  readonly model: 'Corte';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2350,10 +2156,21 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['createdById'];
                 };
               };
-              readonly cortesTacubaCreados: {
+              readonly membresias: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CorteTacuba';
+                  readonly model: 'MiembroProyecto';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly proyectosCreados: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Proyecto';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2371,8 +2188,6 @@ type ContractBase = Omit<
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly name: { readonly column: 'name' };
                 readonly isAdmin: { readonly column: 'isAdmin' };
-                readonly accessTacuba: { readonly column: 'accessTacuba' };
-                readonly accessCasa: { readonly column: 'accessCasa' };
                 readonly active: { readonly column: 'active' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -2381,11 +2196,19 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
-          readonly Modulo: {
+          readonly RolProyecto: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'tacuba'; readonly value: 'tacuba' },
-              { readonly name: 'casa'; readonly value: 'casa' },
+              { readonly name: 'dueno'; readonly value: 'dueno' },
+              { readonly name: 'editor'; readonly value: 'editor' },
+              { readonly name: 'lector'; readonly value: 'lector' },
+            ];
+          };
+          readonly TipoMovimiento: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ingreso'; readonly value: 'ingreso' },
+              { readonly name: 'gasto'; readonly value: 'gasto' },
             ];
           };
           readonly PeriodoPreset: {
@@ -2436,7 +2259,7 @@ type ContractBase = Omit<
         {
           readonly ref: {
             readonly namespace: 'public';
-            readonly table: 'compraCasa';
+            readonly table: 'corte';
             readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
@@ -2445,7 +2268,7 @@ type ContractBase = Omit<
         {
           readonly ref: {
             readonly namespace: 'public';
-            readonly table: 'corteCasa';
+            readonly table: 'movimiento';
             readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
@@ -2454,7 +2277,7 @@ type ContractBase = Omit<
         {
           readonly ref: {
             readonly namespace: 'public';
-            readonly table: 'corteTacuba';
+            readonly table: 'participante';
             readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
@@ -2463,34 +2286,7 @@ type ContractBase = Omit<
         {
           readonly ref: {
             readonly namespace: 'public';
-            readonly table: 'gastoTacuba';
-            readonly column: 'updatedAt';
-          };
-          readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-        },
-        {
-          readonly ref: {
-            readonly namespace: 'public';
-            readonly table: 'ingreso';
-            readonly column: 'updatedAt';
-          };
-          readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-        },
-        {
-          readonly ref: {
-            readonly namespace: 'public';
-            readonly table: 'participanteCasa';
-            readonly column: 'updatedAt';
-          };
-          readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
-        },
-        {
-          readonly ref: {
-            readonly namespace: 'public';
-            readonly table: 'persona';
+            readonly table: 'proyecto';
             readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
