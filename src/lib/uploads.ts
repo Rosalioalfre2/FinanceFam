@@ -7,7 +7,7 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/g
 const MAX_BYTES = 18 * 1024 * 1024; // 18MB, leave headroom under the 20MB server action body cap
 const MAX_DIMENSION = 2560; // cap huge camera photos, no visible loss at normal viewing sizes
 
-export type UploadModulo = "tacuba" | "casa";
+export type UploadModulo = string;
 
 // ponytail: writes to the local filesystem under public/uploads — fine for a
 // single Node server, breaks on serverless/read-only-fs hosts (e.g. Vercel).

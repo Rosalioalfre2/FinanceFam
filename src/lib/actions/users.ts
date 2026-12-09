@@ -13,8 +13,6 @@ export async function createUserAction(formData: FormData) {
     name: String(formData.get("name") ?? "").trim(),
     passwordHash: hashPassword(String(formData.get("password") ?? "")),
     isAdmin: Boolean(formData.get("isAdmin")),
-    accessTacuba: Boolean(formData.get("accessTacuba")),
-    accessCasa: Boolean(formData.get("accessCasa")),
   });
 
   revalidatePath("/admin/usuarios");
@@ -30,8 +28,6 @@ export async function updateUserAction(formData: FormData) {
     username: String(formData.get("username") ?? "").trim().toLowerCase(),
     name: String(formData.get("name") ?? "").trim(),
     isAdmin: Boolean(formData.get("isAdmin")),
-    accessTacuba: Boolean(formData.get("accessTacuba")),
-    accessCasa: Boolean(formData.get("accessCasa")),
     active: Boolean(formData.get("active")),
   });
 

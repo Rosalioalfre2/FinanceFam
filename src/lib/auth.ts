@@ -60,8 +60,6 @@ export type CurrentUser = {
   username: string;
   name: string;
   isAdmin: boolean;
-  accessTacuba: boolean;
-  accessCasa: boolean;
 };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -77,26 +75,12 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     username: user.username,
     name: user.name,
     isAdmin: user.isAdmin,
-    accessTacuba: user.accessTacuba,
-    accessCasa: user.accessCasa,
   };
 }
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) throw new Error("No autenticado");
-  return user;
-}
-
-export async function requireTacubaAccess(): Promise<CurrentUser> {
-  const user = await requireUser();
-  if (!user.accessTacuba) throw new Error("No tienes acceso a Tacuba");
-  return user;
-}
-
-export async function requireCasaAccess(): Promise<CurrentUser> {
-  const user = await requireUser();
-  if (!user.accessCasa) throw new Error("No tienes acceso a Casa");
   return user;
 }
 
