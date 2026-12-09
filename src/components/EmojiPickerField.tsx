@@ -37,10 +37,19 @@ export default function EmojiPickerField({
   return (
     <Box sx={{ display: "flex", alignItems: "flex-start" }}>
       <Button
-        variant="contained"
+        variant="outlined"
+        color="inherit"
         size={size}
+        aria-label={label}
         onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{ minWidth: size === "small" ? 56 : 64, fontSize: size === "small" ? "1.1rem" : "1.3rem", px: 1 }}
+        sx={{
+          minWidth: size === "small" ? 48 : 56,
+          height: size === "small" ? 40 : 56,
+          fontSize: size === "small" ? "1.15rem" : "1.35rem",
+          px: 1,
+          borderColor: "divider",
+          bgcolor: "background.paper",
+        }}
       >
         {value || "🏷️"}
       </Button>
@@ -51,32 +60,45 @@ export default function EmojiPickerField({
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
       >
-        <Box sx={{ p: 1.5, maxWidth: 260 }}>
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
+        <Box sx={{ p: 2, width: 280 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1, fontWeight: 600 }}>
             {label}
           </Typography>
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, maxWidth: 240 }}>
-            {EMOJIS.map((e) => (
-              <Button
-                key={e}
-                onClick={() => {
-                  setValue(e);
-                  setAnchorEl(null);
-                }}
-                sx={{ minWidth: 36, width: 36, height: 36, fontSize: "1.2rem", p: 0 }}
-              >
-                {e}
-              </Button>
-            ))}
+          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 0.5 }}>
+            {EMOJIS.map((e) => {
+              const selected = value === e;
+              return (
+                <Button
+                  key={e}
+                  onClick={() => {
+                    setValue(e);
+                    setAnchorEl(null);
+                  }}
+                  sx={{
+                    minWidth: 0,
+                    height: 38,
+                    fontSize: "1.2rem",
+                    p: 0,
+                    borderRadius: 2,
+                    bgcolor: selected ? "action.selected" : "transparent",
+                    border: selected ? 1 : 0,
+                    borderColor: "primary.main",
+                  }}
+                >
+                  {e}
+                </Button>
+              );
+            })}
           </Box>
           <TextField
             value={value}
             onChange={(e) => setValue(e.target.value)}
             size="small"
             fullWidth
-            label="o escribe uno"
-            sx={{ mt: 1 }}
+            label="O escribe uno"
+            sx={{ mt: 1.5 }}
           />
         </Box>
       </Popover>

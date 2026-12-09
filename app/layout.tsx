@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "FinanceFam",
-  description: "Tacuba + Casa — cuentas compartidas de la familia",
+  description: "Cuentas compartidas de la familia",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
