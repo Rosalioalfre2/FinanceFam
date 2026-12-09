@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (!user.isAdmin) redirect("/");
 
   return (
-    <AppShell user={user} active="admin">
+    <AppShell user={user} section="admin">
       {children}
     </AppShell>
   );
