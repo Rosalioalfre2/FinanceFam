@@ -47,6 +47,7 @@ function MiembroDialog({ proyectoId, onClose }: { proyectoId: number; onClose: (
         <TextField {...register("rol")} select label="Rol" defaultValue="editor">
           <MenuItem value="lector">Solo lectura</MenuItem>
           <MenuItem value="editor">Editor</MenuItem>
+          <MenuItem value="aprobador">Aprobador</MenuItem>
           <MenuItem value="dueno">Dueño</MenuItem>
         </TextField>
       </Stack>

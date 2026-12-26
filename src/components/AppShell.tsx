@@ -41,6 +41,7 @@ export type AppShellProyecto = {
 
 const ROL_LABEL: Record<Rol, string> = {
   dueno: "Dueño",
+  aprobador: "Aprobador",
   editor: "Editor",
   lector: "Solo lectura",
 };

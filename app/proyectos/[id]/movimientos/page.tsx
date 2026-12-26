@@ -48,7 +48,7 @@ export default async function MovimientosPage({
 }) {
   const { id } = await params;
   const proyectoId = Number(id);
-  const { proyecto, puedeEditar } = await requireProyecto(proyectoId);
+  const { proyecto, puedeEditar, puedeAprobar } = await requireProyecto(proyectoId);
 
   const sp = await searchParams;
   const get = (key: string) => {
@@ -82,10 +82,15 @@ export default async function MovimientosPage({
       : {}),
   };
 
-  const hasFilters = Boolean(tipo || categoriaId || participanteId || fromStr || toStr);
+  const estadoRaw = get("estado");
+  const estado =
+    estadoRaw === "por_aprobar" || estadoRaw === "aprobado" || estadoRaw === "rechazado" ? estadoRaw : undefined;
+
+  const hasFilters = Boolean(tipo || categoriaId || participanteId || fromStr || toStr || estado);
 
   const [movimientos, totales, categorias, participantes, cortes] = await Promise.all([
-    listMovimientos(proyectoId, filtro, MAX_ROWS),
+    // la tabla muestra todos los estados; los totales (sin estado) solo suman lo aprobado
+    listMovimientos(proyectoId, { ...filtro, estado: estado ?? "todos" }, MAX_ROWS),
     getTotales(proyectoId, filtro),
     listCategorias(proyectoId),
     listParticipantes(proyectoId),
@@ -124,6 +129,9 @@ export default async function MovimientosPage({
         ? `${m.categoria.emoji} ${m.categoria.nombre}${m.subcategoria ? ` / ${m.subcategoria.nombre}` : ""}`
         : "Sin categoría",
       participanteLabel: m.participante ? `${m.participante.emoji} ${m.participante.nombre}` : "",
+      estado: m.estado,
+      creadoPor: m.creadoPor?.name ?? "",
+      revisadoPor: m.revisadoPor?.name ?? "",
       corte: m.corteId
         ? { id: m.corteId, label: corteLabel(m.corteId), cerrado: Boolean(corteById.get(m.corteId)?.closedAt) }
         : null,
@@ -223,6 +231,25 @@ export default async function MovimientosPage({
               </TextField>
             </Grid>
 
+            {(proyecto.requiereAprobacion || estado) && (
+              <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+                <TextField
+                  key={`estado-${estado ?? "all"}`}
+                  select
+                  size="small"
+                  fullWidth
+                  label="Estado"
+                  name="estado"
+                  defaultValue={estado ?? ""}
+                >
+                  <MenuItem value="">Todos</MenuItem>
+                  <MenuItem value="por_aprobar">Por aprobar</MenuItem>
+                  <MenuItem value="aprobado">Aprobados</MenuItem>
+                  <MenuItem value="rechazado">Rechazados</MenuItem>
+                </TextField>
+              </Grid>
+            )}
+
             {participantes.length > 0 && (
               <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
                 <TextField
@@ -307,7 +334,14 @@ export default async function MovimientosPage({
         </Paper>
       ) : (
         <>
-          <MovimientosTabla {...formProps} filas={filas} puedeEditar={puedeEditar} usaCortes={proyecto.usaCortes} />
+          <MovimientosTabla
+            {...formProps}
+            filas={filas}
+            puedeEditar={puedeEditar}
+            puedeAprobar={puedeAprobar}
+            requiereAprobacion={proyecto.requiereAprobacion}
+            usaCortes={proyecto.usaCortes}
+          />
 
           {movimientos.length >= MAX_ROWS && (
             <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>

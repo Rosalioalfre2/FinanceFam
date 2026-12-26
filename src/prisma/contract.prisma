@@ -7,9 +7,17 @@ capabilities {
 
 enum RolProyecto {
   @@type("pg/text@1")
-  dueno  = "dueno"
-  editor = "editor"
-  lector = "lector"
+  dueno     = "dueno"
+  aprobador = "aprobador"
+  editor    = "editor"
+  lector    = "lector"
+}
+
+enum EstadoMovimiento {
+  @@type("pg/text@1")
+  por_aprobar = "por_aprobar"
+  aprobado    = "aprobado"
+  rechazado   = "rechazado"
 }
 
 enum RolOrganizacion {
@@ -47,6 +55,8 @@ model User {
   proyectosCreados    Proyecto[]
   membresias          MiembroProyecto[]
   cortesProyecto      Corte[]
+  movimientosCreados   Movimiento[] @relation("movimientoCreadoPor")
+  movimientosRevisados Movimiento[] @relation("movimientoRevisadoPor")
 
   @@map("user")
 }
@@ -90,6 +100,7 @@ model Proyecto {
   presupuestoCents Int?
   usaCortes        Boolean  @default(false)
   dividirGastos    Boolean  @default(false)
+  requiereAprobacion Boolean @default(false)
   organizacionId   Int
   organizacion     Organizacion @relation(fields: [organizacionId], references: [id])
   createdById      Int
@@ -181,6 +192,13 @@ model Movimiento {
   participante   Participante?  @relation(fields: [participanteId], references: [id])
   corteId        Int?
   corte          Corte?         @relation(fields: [corteId], references: [id])
+  // Solo lo aprobado cuenta en totales, reportes y cortes.
+  estado         EstadoMovimiento @default(aprobado)
+  creadoPorId    Int?
+  creadoPor      User?          @relation("movimientoCreadoPor", fields: [creadoPorId], references: [id])
+  revisadoPorId  Int?
+  revisadoPor    User?          @relation("movimientoRevisadoPor", fields: [revisadoPorId], references: [id])
+  revisadoEn     TimestamptzJsDate?
   createdAt      TimestamptzJsDate       @default(now())
   updatedAt      TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 

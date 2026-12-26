@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, hasValidSessionToken } from "@/src/lib/auth";
 
-const PUBLIC_PREFIXES = ["/login", "/publico", "/api/public", "/api/auth"];
+// /api/movil no usa la cookie: cada ruta valida su token Bearer (src/lib/movil.ts).
+const PUBLIC_PREFIXES = ["/login", "/publico", "/api/public", "/api/auth", "/api/movil"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

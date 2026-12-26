@@ -26,12 +26,14 @@ import AccionForm from "@/src/components/AccionForm";
 
 const ROL_LABEL: Record<Rol, string> = {
   dueno: "Dueño",
+  aprobador: "Aprobador",
   editor: "Editor",
   lector: "Solo lectura",
 };
 
 const ROL_COLOR: Record<Rol, "primary" | "secondary" | "default"> = {
   dueno: "primary",
+  aprobador: "secondary",
   editor: "secondary",
   lector: "default",
 };
@@ -55,7 +57,8 @@ export default async function ProyectoMiembrosPage({
           Miembros del proyecto
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
-          <strong>Dueño</strong> administra todo, <strong>Editor</strong> registra y edita movimientos, y{" "}
+          <strong>Dueño</strong> administra todo, <strong>Aprobador</strong> además aprueba gastos,{" "}
+          <strong>Editor</strong> registra y edita movimientos, y{" "}
           <strong>Solo lectura</strong> puede consultar sin modificar.
         </Typography>
       </Box>
@@ -161,6 +164,7 @@ export default async function ProyectoMiembrosPage({
                                     >
                                       <option value="lector">Solo lectura</option>
                                       <option value="editor">Editor</option>
+                                      <option value="aprobador">Aprobador</option>
                                       <option value="dueno">Dueño</option>
                                     </TextField>
                                     <Button type="submit" size="small" variant="outlined" disabled={unicoDueno}>

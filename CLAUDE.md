@@ -36,6 +36,8 @@ Database access goes through **Prisma Next** (`prisma-next` / `@prisma/orm-postg
 
 Before writing contract or query code, use the `prisma-next-*` skills (contract editing, queries, migrations, runtime wiring, debugging structured error envelopes) rather than relying on classic Prisma knowledge — the query builder, migration flow, and error format are all specific to Prisma Next.
 
-The contract is project-centric: `Proyecto` owns `Movimiento` (ingreso/gasto), `Categoria`/`Subcategoria` (optional budget), `Participante`, `Corte` (optional "sprints", `usaCortes`) and `MiembroProyecto` (rol dueno/editor/lector). `dividirGastos` enables splitting expenses among participants (`MovimientoParticipante`). Every project page/action must go through `requireProyecto(id, minRol)` in `src/lib/proyectos.ts` — it is the single authorization point. Routes live under `app/proyectos/[id]/...`.
+The contract is project-centric: `Proyecto` owns `Movimiento` (ingreso/gasto), `Categoria`/`Subcategoria` (optional budget), `Participante`, `Corte` (optional "sprints", `usaCortes`) and `MiembroProyecto` (rol dueno/aprobador/editor/lector). `dividirGastos` enables splitting expenses among participants (`MovimientoParticipante`). Every project page/action must go through `requireProyecto(id, minRol)` in `src/lib/proyectos.ts` — it is the single authorization point. Routes live under `app/proyectos/[id]/...`.
+
+The Android app lives in its own repo (`../FinanceFamAndroid`) and consumes `app/api/movil/` (Bearer token only). Changing those response shapes breaks installed apps.
 
 One-off data scripts live in `scripts/datos/` (not `migrations/`, which Prisma Next reserves): `001` copies legacy Tacuba/Casa data into projects (idempotent, verifies counts), `002` drops the legacy tables (irreversible; back up first).

@@ -25,12 +25,14 @@ import LinkButton from "@/src/components/LinkButton";
 
 const ROL_LABEL: Record<Rol, string> = {
   dueno: "Dueño",
+  aprobador: "Aprobador",
   editor: "Editor",
   lector: "Solo lectura",
 };
 
 const ROL_COLOR: Record<Rol, "primary" | "secondary" | "default"> = {
   dueno: "primary",
+  aprobador: "secondary",
   editor: "secondary",
   lector: "default",
 };
@@ -112,7 +114,7 @@ export default async function Home() {
               const avancePct = presupuesto ? Math.round((totales.gastoCents / presupuesto) * 100) : null;
               const progressColor =
                 avancePct == null ? "primary" : avancePct >= 100 ? "error" : avancePct >= 80 ? "warning" : "primary";
-              const puedeEditar = proyecto.rol === "dueno" || proyecto.rol === "editor";
+              const puedeEditar = proyecto.rol !== "lector";
 
               return (
                 <Grid key={proyecto.id} size={{ xs: 12, sm: 6, lg: propios.length === 1 ? 6 : 4 }}>

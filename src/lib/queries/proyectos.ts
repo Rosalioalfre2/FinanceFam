@@ -1,5 +1,6 @@
 import { db } from "@/src/prisma/db";
 import { dateKey } from "@/src/lib/period";
+import type { EstadoMovimiento } from "@/src/lib/aprobacion";
 
 // Todas las consultas reciben proyectoId: el llamador ya paso por requireProyecto().
 // shortcut: agregaciones en JS sobre filas del rango, suficiente para escala familiar;
@@ -41,11 +42,14 @@ export type MovimientosFiltro = {
   corteId?: number;
   sinCorte?: boolean;
   range?: Rango;
+  /** Por defecto solo lo aprobado: totales, reportes y cortes nunca suman lo pendiente ni lo rechazado. */
+  estado?: EstadoMovimiento | "todos";
 };
 
 function filtrar(proyectoId: number, filtro: MovimientosFiltro) {
   let q = db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId));
-  const { tipo, categoriaId, participanteId, corteId, sinCorte, range } = filtro;
+  const { tipo, categoriaId, participanteId, corteId, sinCorte, range, estado = "aprobado" } = filtro;
+  if (estado !== "todos") q = q.where((m) => m.estado.eq(estado));
   if (tipo) q = q.where((m) => m.tipo.eq(tipo));
   if (categoriaId) q = q.where((m) => m.categoriaId.eq(categoriaId));
   if (participanteId) q = q.where((m) => m.participanteId.eq(participanteId));
@@ -63,6 +67,8 @@ export async function listMovimientos(proyectoId: number, filtro: MovimientosFil
     .include("subcategoria", (s) => s.select("id", "nombre", "emoji"))
     .include("participante", (p) => p.select("id", "nombre", "emoji"))
     .include("divisiones", (d) => d.select("participanteId"))
+    .include("creadoPor", (u) => u.select("id", "name"))
+    .include("revisadoPor", (u) => u.select("id", "name"))
     .all();
 }
 

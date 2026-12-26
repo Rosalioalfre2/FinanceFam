@@ -22,31 +22,74 @@ import { esES } from "@mui/x-data-grid/locales";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import PhotoRoundedIcon from "@mui/icons-material/PhotoRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import AmountText from "@/src/components/AmountText";
 import ConfirmDialog from "@/src/components/ConfirmDialog";
 import MovimientoDialog, { type MovimientoFormProps, type MovimientoInitialData } from "@/src/components/MovimientoDialog";
 import { formData, useAccion } from "@/src/components/useAccion";
-import { eliminarMovimientoAction } from "@/src/lib/actions/proyectos";
+import { eliminarMovimientoAction, revisarMovimientoAction } from "@/src/lib/actions/proyectos";
 import { formatDateOnly } from "@/src/lib/date";
+import type { EstadoMovimiento } from "@/src/lib/aprobacion";
 
 export type MovimientoFila = MovimientoInitialData & {
   titulo: string;
   categoriaLabel: string;
   participanteLabel: string;
   corte: { id: number; label: string; cerrado: boolean } | null;
+  estado: EstadoMovimiento;
+  creadoPor: string;
+  revisadoPor: string;
 };
 
 export default function MovimientosTabla({
   filas,
   puedeEditar,
+  puedeAprobar,
+  requiereAprobacion,
   usaCortes,
   ...form
-}: MovimientoFormProps & { filas: MovimientoFila[]; puedeEditar: boolean; usaCortes: boolean }) {
+}: MovimientoFormProps & {
+  filas: MovimientoFila[];
+  puedeEditar: boolean;
+  puedeAprobar: boolean;
+  requiereAprobacion: boolean;
+  usaCortes: boolean;
+}) {
   const [sel, setSel] = useState<MovimientoFila | null>(null);
   const [borrar, setBorrar] = useState<number | null>(null);
+  const [rechazar, setRechazar] = useState<MovimientoFila | null>(null);
   const [pendiente, ejecutar] = useAccion();
+
+  const revisar = (m: MovimientoFila, estado: "aprobado" | "rechazado") => {
+    if (pendiente) return;
+    const campos = { proyectoId: form.proyectoId, id: m.id, montoCents: m.montoCents, estado };
+    ejecutar(revisarMovimientoAction, formData(campos), {
+      ok: estado === "aprobado" ? "Gasto aprobado" : "Gasto rechazado",
+      error: "No se pudo revisar el gasto.",
+      alTerminar: () => setSel(null),
+    });
+  };
+  const porRevisar = (m: MovimientoFila) => puedeAprobar && m.estado === "por_aprobar";
+  const estadoChip = (m: MovimientoFila) => {
+    if (m.estado === "aprobado") return null;
+    const rechazado = m.estado === "rechazado";
+    return (
+      <Chip size="small" color={rechazado ? "error" : "warning"} label={rechazado ? "Rechazado" : "Por aprobar"} />
+    );
+  };
+  const botonesRevision = (m: MovimientoFila) => (
+    <>
+      <Button color="success" startIcon={<CheckRoundedIcon />} onClick={() => revisar(m, "aprobado")}>
+        Aprobar
+      </Button>
+      <Button color="error" startIcon={<CloseRoundedIcon />} onClick={() => setRechazar(m)}>
+        Rechazar
+      </Button>
+    </>
+  );
 
   const editable = (m: MovimientoFila) => puedeEditar && !m.corte?.cerrado;
   const monto = (m: MovimientoFila) => (
@@ -92,12 +135,14 @@ export default function MovimientosTabla({
           <Typography variant="body2" noWrap title={row.comentario ?? undefined} sx={{ fontWeight: 600 }}>
             {row.titulo}
           </Typography>
+          {estadoChip(row)}
           {corteChip(row)}
         </Stack>
       ),
     },
     { field: "categoriaLabel", headerName: "Categoría", flex: 1, minWidth: 160 },
     { field: "participanteLabel", headerName: "Quién", flex: 1, minWidth: 130 },
+    ...(requiereAprobacion ? [{ field: "creadoPor", headerName: "Registró", flex: 1, minWidth: 130 }] : []),
     ...(form.dividirGastos
       ? [
           {
@@ -121,7 +166,7 @@ export default function MovimientosTabla({
     {
       field: "acciones",
       headerName: "Acciones",
-      width: 140,
+      width: puedeAprobar ? 200 : 140,
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
@@ -129,6 +174,20 @@ export default function MovimientosTabla({
       headerAlign: "right",
       renderCell: ({ row }) => (
         <>
+          {porRevisar(row) && (
+            <>
+              <Tooltip title="Aprobar">
+                <IconButton size="small" color="success" aria-label="aprobar" onClick={() => revisar(row, "aprobado")}>
+                  <CheckRoundedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Rechazar">
+                <IconButton size="small" color="error" aria-label="rechazar" onClick={() => setRechazar(row)}>
+                  <CloseRoundedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
           {row.fotoUrl && (
             <Tooltip title="Ver comprobante">
               <IconButton size="small" component="a" href={row.fotoUrl} target="_blank" rel="noreferrer">
@@ -174,6 +233,7 @@ export default function MovimientosTabla({
           {filas.map((m) => (
             <ListItemButton key={m.id} divider onClick={() => setSel(m)} sx={{ gap: 1 }}>
               <ListItemText primary={m.titulo} secondary={`${formatDateOnly(m.fecha)} · ${m.categoriaLabel}`} />
+              {estadoChip(m)}
               {monto(m)}
             </ListItemButton>
           ))}
@@ -186,9 +246,12 @@ export default function MovimientosTabla({
           initial={sel}
           onClose={() => setSel(null)}
           extraAction={
-            <Button color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => setBorrar(sel.id)}>
-              Eliminar
-            </Button>
+            <>
+              <Button color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => setBorrar(sel.id)}>
+                Eliminar
+              </Button>
+              {porRevisar(sel) && botonesRevision(sel)}
+            </>
           }
         />
       )}
@@ -199,6 +262,9 @@ export default function MovimientosTabla({
           <DialogContent dividers>
             <Stack spacing={1}>
               {monto(sel)}
+              <Box>{estadoChip(sel)}</Box>
+              {sel.creadoPor && <Typography variant="body2">Registró {sel.creadoPor}</Typography>}
+              {sel.revisadoPor && <Typography variant="body2">Revisó {sel.revisadoPor}</Typography>}
               <Typography variant="body2">{formatDateOnly(sel.fecha)}</Typography>
               <Typography variant="body2">{sel.categoriaLabel}</Typography>
               {sel.participanteLabel && <Typography variant="body2">{sel.participanteLabel}</Typography>}
@@ -213,6 +279,7 @@ export default function MovimientosTabla({
             </Stack>
           </DialogContent>
           <DialogActions>
+            {porRevisar(sel) && botonesRevision(sel)}
             <Button onClick={() => setSel(null)}>Cerrar</Button>
           </DialogActions>
         </Dialog>
@@ -230,6 +297,16 @@ export default function MovimientosTabla({
             alTerminar: () => setSel(null),
           });
           setBorrar(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={rechazar !== null}
+        message="¿Rechazar este gasto? No contará en los totales."
+        onClose={() => setRechazar(null)}
+        onConfirm={() => {
+          if (rechazar) revisar(rechazar, "rechazado");
+          setRechazar(null);
         }}
       />
     </>

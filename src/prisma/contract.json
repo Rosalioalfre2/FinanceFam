@@ -57,6 +57,23 @@
     "namespaces": {
       "public": {
         "enum": {
+          "EstadoMovimiento": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "por_aprobar",
+                "value": "por_aprobar"
+              },
+              {
+                "name": "aprobado",
+                "value": "aprobado"
+              },
+              {
+                "name": "rechazado",
+                "value": "rechazado"
+              }
+            ]
+          },
           "PeriodoPreset": {
             "codecId": "pg/text@1",
             "members": [
@@ -101,6 +118,10 @@
               {
                 "name": "dueno",
                 "value": "dueno"
+              },
+              {
+                "name": "aprobador",
+                "value": "aprobador"
               },
               {
                 "name": "editor",
@@ -627,6 +648,13 @@
                   "kind": "scalar"
                 }
               },
+              "creadoPorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -639,6 +667,19 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoMovimiento",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "fecha": {
@@ -678,6 +719,20 @@
               },
               "proyectoId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "revisadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "revisadoPorId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -744,6 +799,22 @@
                   "namespace": "public"
                 }
               },
+              "creadoPor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "creadoPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
               "divisiones": {
                 "cardinality": "1:N",
                 "on": {
@@ -791,6 +862,22 @@
                   "namespace": "public"
                 }
               },
+              "revisadoPor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "revisadoPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
               "subcategoria": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -819,11 +906,17 @@
                 "corteId": {
                   "column": "corteId"
                 },
+                "creadoPorId": {
+                  "column": "creadoPorId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "descripcion": {
                   "column": "descripcion"
+                },
+                "estado": {
+                  "column": "estado"
                 },
                 "fecha": {
                   "column": "fecha"
@@ -842,6 +935,12 @@
                 },
                 "proyectoId": {
                   "column": "proyectoId"
+                },
+                "revisadoEn": {
+                  "column": "revisadoEn"
+                },
+                "revisadoPorId": {
+                  "column": "revisadoPorId"
                 },
                 "subcategoriaId": {
                   "column": "subcategoriaId"
@@ -1206,6 +1305,13 @@
                   "kind": "scalar"
                 }
               },
+              "requiereAprobacion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1373,6 +1479,9 @@
                 },
                 "presupuestoCents": {
                   "column": "presupuestoCents"
+                },
+                "requiereAprobacion": {
+                  "column": "requiereAprobacion"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1659,6 +1768,36 @@
                 },
                 "to": {
                   "model": "MiembroProyecto",
+                  "namespace": "public"
+                }
+              },
+              "movimientosCreados": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "creadoPorId"
+                  ]
+                },
+                "to": {
+                  "model": "Movimiento",
+                  "namespace": "public"
+                }
+              },
+              "movimientosRevisados": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "revisadoPorId"
+                  ]
+                },
+                "to": {
+                  "model": "Movimiento",
                   "namespace": "public"
                 }
               },
@@ -2082,8 +2221,8 @@
             "miembroProyecto": {
               "checks": [
                 {
-                  "expression": "\"rol\" IN ('dueno', 'editor', 'lector')",
-                  "name": "miembroProyecto_rol_check_4c735a8f",
+                  "expression": "\"rol\" IN ('dueno', 'aprobador', 'editor', 'lector')",
+                  "name": "miembroProyecto_rol_check_6b2f02b0",
                   "prefix": "miembroProyecto_rol_check"
                 }
               ],
@@ -2205,6 +2344,11 @@
             "movimiento": {
               "checks": [
                 {
+                  "expression": "\"estado\" IN ('por_aprobar', 'aprobado', 'rechazado')",
+                  "name": "movimiento_estado_check_0234f430",
+                  "prefix": "movimiento_estado_check"
+                },
+                {
                   "expression": "\"tipo\" IN ('ingreso', 'gasto')",
                   "name": "movimiento_tipo_check_328e6685",
                   "prefix": "movimiento_tipo_check"
@@ -2226,6 +2370,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "creadoPorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -2239,6 +2388,21 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "aprobado"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoMovimiento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "fecha": {
                   "codecId": "pg/timestamptz-date@1",
@@ -2273,6 +2437,16 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "revisadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "revisadoPorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "subcategoriaId": {
                   "codecId": "pg/int4@1",
@@ -2337,6 +2511,25 @@
                 },
                 {
                   "index": {
+                    "name": "movimiento_creadoPorId_idx_c04bb790"
+                  },
+                  "source": {
+                    "columns": [
+                      "creadoPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "movimiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "movimiento_participanteId_idx_b0b25538"
                   },
                   "source": {
@@ -2372,6 +2565,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "proyecto"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "movimiento_revisadoPorId_idx_d2d1e3ad"
+                  },
+                  "source": {
+                    "columns": [
+                      "revisadoPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "movimiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -2413,6 +2625,14 @@
                 },
                 {
                   "columns": [
+                    "creadoPorId"
+                  ],
+                  "name": "movimiento_creadoPorId_idx_c04bb790",
+                  "prefix": "movimiento_creadoPorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "participanteId"
                   ],
                   "name": "movimiento_participanteId_idx_b0b25538",
@@ -2434,6 +2654,14 @@
                   ],
                   "name": "movimiento_proyectoId_idx_41f8efc2",
                   "prefix": "movimiento_proyectoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "revisadoPorId"
+                  ],
+                  "name": "movimiento_revisadoPorId_idx_d2d1e3ad",
+                  "prefix": "movimiento_revisadoPorId_idx",
                   "unique": false
                 },
                 {
@@ -2749,6 +2977,15 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
+                },
+                "requiereAprobacion": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -3084,6 +3321,14 @@
             }
           },
           "valueSet": {
+            "EstadoMovimiento": {
+              "kind": "valueSet",
+              "values": [
+                "por_aprobar",
+                "aprobado",
+                "rechazado"
+              ]
+            },
             "PeriodoPreset": {
               "kind": "valueSet",
               "values": [
@@ -3105,6 +3350,7 @@
               "kind": "valueSet",
               "values": [
                 "dueno",
+                "aprobador",
                 "editor",
                 "lector"
               ]
@@ -3122,7 +3368,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6f7057c1713fda3b9d8914ab2d26db14b59e16ee034e3f5e0bb7ebcaa74e1bb1"
+    "storageHash": "79ee1d57037a2078b308ac1f652c2b33d3bfa112f551cf8c0c65f72f19f168c2"
   },
   "execution": {
     "executionHash": "7cef2768852b5c2f504f6701b34256e6797d356d92c42a561bfbb81b401d81e8",

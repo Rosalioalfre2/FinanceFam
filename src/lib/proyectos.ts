@@ -4,14 +4,17 @@ import { requireUser, type CurrentUser } from "@/src/lib/auth";
 import { listOrgsDe, rolEnOrg } from "@/src/lib/organizaciones";
 import { Aviso } from "@/src/lib/avisos";
 
-export type Rol = "dueno" | "editor" | "lector";
-const RANGO: Record<Rol, number> = { lector: 1, editor: 2, dueno: 3 };
+export type Rol = "dueno" | "aprobador" | "editor" | "lector";
+const RANGO: Record<Rol, number> = { lector: 1, editor: 2, aprobador: 3, dueno: 4 };
+
+export const tieneRol = (rol: Rol, minimo: Rol) => RANGO[rol] >= RANGO[minimo];
 
 export type AccesoProyecto = {
   user: CurrentUser;
   proyecto: NonNullable<Awaited<ReturnType<typeof getProyecto>>>;
   rol: Rol;
   puedeEditar: boolean;
+  puedeAprobar: boolean;
   esDueno: boolean;
 };
 
@@ -38,8 +41,15 @@ export async function requireProyecto(proyectoId: number, minimo: Rol = "lector"
   const rolOrg = await rolEnOrg(proyecto.organizacionId, user.id);
   const rol: Rol | null = rolOrg === "admin" ? "dueno" : rolOrg ? ((miembro?.rol as Rol) ?? null) : null;
   if (!rol) notFound();
-  if (RANGO[rol] < RANGO[minimo]) throw new Aviso("No tienes permiso para esta acción");
-  return { user, proyecto, rol, puedeEditar: RANGO[rol] >= RANGO.editor, esDueno: rol === "dueno" };
+  if (!tieneRol(rol, minimo)) throw new Aviso("No tienes permiso para esta acción");
+  return {
+    user,
+    proyecto,
+    rol,
+    puedeEditar: tieneRol(rol, "editor"),
+    puedeAprobar: tieneRol(rol, "aprobador"),
+    esDueno: rol === "dueno",
+  };
 }
 
 /** Proyectos visibles para el usuario con su rol, ordenados por nombre. */

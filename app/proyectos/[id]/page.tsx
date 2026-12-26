@@ -41,16 +41,17 @@ export default async function ProyectoResumenPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { proyecto, puedeEditar } = await requireProyecto(Number(id));
+  const { proyecto, puedeEditar, puedeAprobar } = await requireProyecto(Number(id));
   const base = `/proyectos/${proyecto.id}`;
 
-  const [resumen, ultimos, cortes, pendientes, categorias, participantes] = await Promise.all([
+  const [resumen, ultimos, cortes, pendientes, categorias, participantes, porAprobar] = await Promise.all([
     getResumen(proyecto.id, proyecto.presupuestoCents),
     listMovimientos(proyecto.id, {}, 8),
     proyecto.usaCortes ? listCortes(proyecto.id) : Promise.resolve([]),
     proyecto.usaCortes ? listMontos(proyecto.id, { sinCorte: true }) : Promise.resolve([]),
     listCategorias(proyecto.id),
     listParticipantes(proyecto.id),
+    puedeAprobar ? listMontos(proyecto.id, { estado: "por_aprobar" }) : Promise.resolve([]),
   ]);
   const formProps = { proyectoId: proyecto.id, dividirGastos: proyecto.dividirGastos, categorias, participantes };
 
@@ -105,6 +106,19 @@ export default async function ProyectoResumenPage({
           </Stack>
         )}
       </Stack>
+
+      {porAprobar.length > 0 && (
+        <Alert
+          severity="warning"
+          action={
+            <LinkButton href={`${base}/movimientos?estado=por_aprobar`} color="inherit" size="small">
+              Revisar
+            </LinkButton>
+          }
+        >
+          {porAprobar.length === 1 ? "Hay 1 gasto por aprobar" : `Hay ${porAprobar.length} gastos por aprobar`}
+        </Alert>
+      )}
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 4 }}>

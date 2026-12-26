@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { db } from "@/src/prisma/db";
 import { Aviso } from "@/src/lib/avisos";
@@ -40,8 +40,12 @@ export function hasValidSessionToken(token: string | undefined | null): boolean 
   return verify(token) !== null;
 }
 
+export function crearToken(userId: number): string {
+  return sign({ userId, exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000 });
+}
+
 export async function createSession(userId: number) {
-  const token = sign({ userId, exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000 });
+  const token = crearToken(userId);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -66,7 +70,9 @@ export type CurrentUser = {
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  // La web usa la cookie; la app movil manda el mismo token como Bearer.
+  const token =
+    cookieStore.get(SESSION_COOKIE)?.value ?? (await headers()).get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return null;
   const payload = verify(token);
   if (!payload) return null;

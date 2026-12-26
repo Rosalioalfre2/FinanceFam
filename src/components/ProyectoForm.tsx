@@ -21,6 +21,7 @@ export type ProyectoFormDefaults = {
   presupuesto?: string;
   usaCortes?: boolean;
   dividirGastos?: boolean;
+  requiereAprobacion?: boolean;
 };
 
 export default function ProyectoForm({
@@ -146,6 +147,24 @@ export default function ProyectoForm({
                 </Typography>
               </Box>
               <Switch name="dividirGastos" defaultChecked={defaultValues?.dividirGastos ?? false} />
+            </Stack>
+
+            <Stack
+              component="label"
+              direction="row"
+              spacing={2}
+              sx={{ alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}
+            >
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  Requerir aprobación de gastos
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                  Los gastos de los editores quedan por aprobar hasta que un aprobador o dueño los revise. Solo lo
+                  aprobado cuenta en los totales.
+                </Typography>
+              </Box>
+              <Switch name="requiereAprobacion" defaultChecked={defaultValues?.requiereAprobacion ?? false} />
             </Stack>
           </Stack>
         </Box>

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6f7057c1713fda3b9d8914ab2d26db14b59e16ee034e3f5e0bb7ebcaa74e1bb1'>;
+  StorageHashBase<'79ee1d57037a2078b308ac1f652c2b33d3bfa112f551cf8c0c65f72f19f168c2'>;
 export type ExecutionHash =
   ExecutionHashBase<'7cef2768852b5c2f504f6701b34256e6797d356d92c42a561bfbb81b401d81e8'>;
 export type ProfileHash =
@@ -298,11 +298,15 @@ type FieldTypeOverrides = {
       };
       readonly MiembroProyecto: {
         readonly rol: {
-          readonly output: 'dueno' | 'editor' | 'lector';
-          readonly input: 'dueno' | 'editor' | 'lector';
+          readonly output: 'dueno' | 'aprobador' | 'editor' | 'lector';
+          readonly input: 'dueno' | 'aprobador' | 'editor' | 'lector';
         };
       };
       readonly Movimiento: {
+        readonly estado: {
+          readonly output: 'por_aprobar' | 'aprobado' | 'rechazado';
+          readonly input: 'por_aprobar' | 'aprobado' | 'rechazado';
+        };
         readonly tipo: {
           readonly output: 'ingreso' | 'gasto';
           readonly input: 'ingreso' | 'gasto';
@@ -342,11 +346,15 @@ type ColumnTypeOverrides = {
     };
     readonly miembroProyecto: {
       readonly rol: {
-        readonly output: 'dueno' | 'editor' | 'lector';
-        readonly input: 'dueno' | 'editor' | 'lector';
+        readonly output: 'dueno' | 'aprobador' | 'editor' | 'lector';
+        readonly input: 'dueno' | 'aprobador' | 'editor' | 'lector';
       };
     };
     readonly movimiento: {
+      readonly estado: {
+        readonly output: 'por_aprobar' | 'aprobado' | 'rechazado';
+        readonly input: 'por_aprobar' | 'aprobado' | 'rechazado';
+      };
       readonly tipo: { readonly output: 'ingreso' | 'gasto'; readonly input: 'ingreso' | 'gasto' };
     };
     readonly reportSettings: {
@@ -427,25 +435,38 @@ export namespace Models {
     categoriaId: FieldOutputTypes['public']['Movimiento']['categoriaId'];
     comentario: FieldOutputTypes['public']['Movimiento']['comentario'];
     corteId: FieldOutputTypes['public']['Movimiento']['corteId'];
+    creadoPorId: FieldOutputTypes['public']['Movimiento']['creadoPorId'];
     createdAt: FieldOutputTypes['public']['Movimiento']['createdAt'];
     descripcion: FieldOutputTypes['public']['Movimiento']['descripcion'];
+    estado: FieldOutputTypes['public']['Movimiento']['estado'];
     fecha: FieldOutputTypes['public']['Movimiento']['fecha'];
     fotoUrl: FieldOutputTypes['public']['Movimiento']['fotoUrl'];
     id: FieldOutputTypes['public']['Movimiento']['id'];
     montoCents: FieldOutputTypes['public']['Movimiento']['montoCents'];
     participanteId: FieldOutputTypes['public']['Movimiento']['participanteId'];
     proyectoId: FieldOutputTypes['public']['Movimiento']['proyectoId'];
+    revisadoEn: FieldOutputTypes['public']['Movimiento']['revisadoEn'];
+    revisadoPorId: FieldOutputTypes['public']['Movimiento']['revisadoPorId'];
     subcategoriaId: FieldOutputTypes['public']['Movimiento']['subcategoriaId'];
     tipo: FieldOutputTypes['public']['Movimiento']['tipo'];
     updatedAt: FieldOutputTypes['public']['Movimiento']['updatedAt'];
     categoria: public_Categoria | null;
     corte: public_Corte | null;
+    creadoPor: public_User | null;
     divisiones: public_MovimientoParticipante[];
     participante: public_Participante | null;
     proyecto: public_Proyecto;
+    revisadoPor: public_User | null;
     subcategoria: public_Subcategoria | null;
     readonly [RelationKeys]?:
-      'categoria' | 'corte' | 'divisiones' | 'participante' | 'proyecto' | 'subcategoria';
+      | 'categoria'
+      | 'corte'
+      | 'creadoPor'
+      | 'divisiones'
+      | 'participante'
+      | 'proyecto'
+      | 'revisadoPor'
+      | 'subcategoria';
   };
   export type public_MovimientoParticipante = {
     createdAt: FieldOutputTypes['public']['MovimientoParticipante']['createdAt'];
@@ -487,6 +508,7 @@ export namespace Models {
     nombre: FieldOutputTypes['public']['Proyecto']['nombre'];
     organizacionId: FieldOutputTypes['public']['Proyecto']['organizacionId'];
     presupuestoCents: FieldOutputTypes['public']['Proyecto']['presupuestoCents'];
+    requiereAprobacion: FieldOutputTypes['public']['Proyecto']['requiereAprobacion'];
     updatedAt: FieldOutputTypes['public']['Proyecto']['updatedAt'];
     usaCortes: FieldOutputTypes['public']['Proyecto']['usaCortes'];
     categorias: public_Categoria[];
@@ -538,10 +560,17 @@ export namespace Models {
     username: FieldOutputTypes['public']['User']['username'];
     cortesProyecto: public_Corte[];
     membresias: public_MiembroProyecto[];
+    movimientosCreados: public_Movimiento[];
+    movimientosRevisados: public_Movimiento[];
     organizaciones: public_MiembroOrganizacion[];
     proyectosCreados: public_Proyecto[];
     readonly [RelationKeys]?:
-      'cortesProyecto' | 'membresias' | 'organizaciones' | 'proyectosCreados';
+      | 'cortesProyecto'
+      | 'membresias'
+      | 'movimientosCreados'
+      | 'movimientosRevisados'
+      | 'organizaciones'
+      | 'proyectosCreados';
   };
 }
 
@@ -948,6 +977,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly creadoPorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -959,6 +994,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estado: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'aprobado'>;
+                  };
                   readonly many: false;
                 };
                 readonly fecha: {
@@ -1001,6 +1046,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly revisadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly revisadoPorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly subcategoriaId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1036,6 +1093,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'movimiento_creadoPorId_idx_c04bb790';
+                  readonly prefix: 'movimiento_creadoPorId_idx';
+                  readonly columns: readonly ['creadoPorId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'movimiento_participanteId_idx_b0b25538';
                   readonly prefix: 'movimiento_participanteId_idx';
                   readonly columns: readonly ['participanteId'];
@@ -1051,6 +1114,12 @@ type ContractBase = Omit<
                   readonly name: 'movimiento_proyectoId_idx_41f8efc2';
                   readonly prefix: 'movimiento_proyectoId_idx';
                   readonly columns: readonly ['proyectoId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'movimiento_revisadoPorId_idx_d2d1e3ad';
+                  readonly prefix: 'movimiento_revisadoPorId_idx';
+                  readonly columns: readonly ['revisadoPorId'];
                   readonly unique: false;
                 },
                 {
@@ -1089,6 +1158,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'movimiento';
+                    readonly columns: readonly ['creadoPorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'movimiento';
                     readonly columns: readonly ['participanteId'];
                   };
                   readonly target: {
@@ -1106,6 +1187,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'proyecto';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'movimiento';
+                    readonly columns: readonly ['revisadoPorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1377,6 +1470,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly requiereAprobacion: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1637,6 +1740,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly EstadoMovimiento: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['por_aprobar', 'aprobado', 'rechazado'];
+            };
             readonly PeriodoPreset: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -1653,7 +1760,7 @@ type ContractBase = Omit<
             };
             readonly RolProyecto: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['dueno', 'editor', 'lector'];
+              readonly values: readonly ['dueno', 'aprobador', 'editor', 'lector'];
             };
             readonly TipoMovimiento: {
               readonly kind: 'valueSet';
@@ -2038,6 +2145,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly creadoPorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2047,6 +2158,10 @@ type ContractBase = Omit<
               };
               readonly descripcion: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly estado: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly fecha: {
@@ -2074,6 +2189,17 @@ type ContractBase = Omit<
               };
               readonly proyectoId: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly revisadoEn: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly revisadoPorId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly subcategoriaId: {
@@ -2117,6 +2243,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly creadoPor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['creadoPorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly divisiones: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2152,6 +2287,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly revisadoPor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['revisadoPorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly subcategoria: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2172,14 +2316,18 @@ type ContractBase = Omit<
                 readonly categoriaId: { readonly column: 'categoriaId' };
                 readonly comentario: { readonly column: 'comentario' };
                 readonly corteId: { readonly column: 'corteId' };
+                readonly creadoPorId: { readonly column: 'creadoPorId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly descripcion: { readonly column: 'descripcion' };
+                readonly estado: { readonly column: 'estado' };
                 readonly fecha: { readonly column: 'fecha' };
                 readonly fotoUrl: { readonly column: 'fotoUrl' };
                 readonly id: { readonly column: 'id' };
                 readonly montoCents: { readonly column: 'montoCents' };
                 readonly participanteId: { readonly column: 'participanteId' };
                 readonly proyectoId: { readonly column: 'proyectoId' };
+                readonly revisadoEn: { readonly column: 'revisadoEn' };
+                readonly revisadoPorId: { readonly column: 'revisadoPorId' };
                 readonly subcategoriaId: { readonly column: 'subcategoriaId' };
                 readonly tipo: { readonly column: 'tipo' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -2428,6 +2576,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly requiereAprobacion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2542,6 +2694,7 @@ type ContractBase = Omit<
                 readonly nombre: { readonly column: 'nombre' };
                 readonly organizacionId: { readonly column: 'organizacionId' };
                 readonly presupuestoCents: { readonly column: 'presupuestoCents' };
+                readonly requiereAprobacion: { readonly column: 'requiereAprobacion' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly usaCortes: { readonly column: 'usaCortes' };
               };
@@ -2737,6 +2890,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly movimientosCreados: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movimiento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['creadoPorId'];
+                };
+              };
+              readonly movimientosRevisados: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movimiento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['revisadoPorId'];
+                };
+              };
               readonly organizaciones: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2777,6 +2952,14 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly EstadoMovimiento: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'por_aprobar'; readonly value: 'por_aprobar' },
+              { readonly name: 'aprobado'; readonly value: 'aprobado' },
+              { readonly name: 'rechazado'; readonly value: 'rechazado' },
+            ];
+          };
           readonly PeriodoPreset: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2798,6 +2981,7 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'dueno'; readonly value: 'dueno' },
+              { readonly name: 'aprobador'; readonly value: 'aprobador' },
               { readonly name: 'editor'; readonly value: 'editor' },
               { readonly name: 'lector'; readonly value: 'lector' },
             ];
@@ -2811,6 +2995,11 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly EstadoMovimiento: readonly [
+            { readonly name: 'por_aprobar'; readonly value: 'por_aprobar' },
+            { readonly name: 'aprobado'; readonly value: 'aprobado' },
+            { readonly name: 'rechazado'; readonly value: 'rechazado' },
+          ];
           readonly PeriodoPreset: readonly [
             { readonly name: 'ultimos_7_dias'; readonly value: 'ultimos_7_dias' },
             { readonly name: 'ultimos_30_dias'; readonly value: 'ultimos_30_dias' },
@@ -2824,6 +3013,7 @@ type ContractBase = Omit<
           ];
           readonly RolProyecto: readonly [
             { readonly name: 'dueno'; readonly value: 'dueno' },
+            { readonly name: 'aprobador'; readonly value: 'aprobador' },
             { readonly name: 'editor'; readonly value: 'editor' },
             { readonly name: 'lector'; readonly value: 'lector' },
           ];

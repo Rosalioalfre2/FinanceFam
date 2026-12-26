@@ -42,6 +42,7 @@ export default async function ProyectoAjustesPage({
             presupuesto: proyecto.presupuestoCents != null ? centsToInput(proyecto.presupuestoCents) : "",
             usaCortes: proyecto.usaCortes,
             dividirGastos: proyecto.dividirGastos,
+            requiereAprobacion: proyecto.requiereAprobacion,
           }}
         />
       </Paper>

@@ -10,8 +10,9 @@ import { inputToCents } from "@/src/lib/money";
 import { parseDateOnly } from "@/src/lib/date";
 import { saveUploadedFile } from "@/src/lib/uploads";
 import { accion, Aviso } from "@/src/lib/avisos";
+import { estadoInicial, estadoTrasEditar } from "@/src/lib/aprobacion";
 
-const ROLES: Rol[] = ["dueno", "editor", "lector"];
+const ROLES: Rol[] = ["dueno", "aprobador", "editor", "lector"];
 const text = (v: FormDataEntryValue | null) => String(v ?? "").trim();
 const optText = (v: FormDataEntryValue | null) => text(v) || null;
 const optCents = (v: FormDataEntryValue | null) => (text(v) ? inputToCents(v) : null);
@@ -42,6 +43,7 @@ export const crearProyectoAction = accion(async (formData) => {
       presupuestoCents: optCents(formData.get("presupuesto")),
       usaCortes: Boolean(formData.get("usaCortes")),
       dividirGastos: Boolean(formData.get("dividirGastos")),
+      requiereAprobacion: Boolean(formData.get("requiereAprobacion")),
       createdById: user.id,
     });
     await tx.orm.public.MiembroProyecto.create({ proyectoId: p.id, userId: user.id, rol: "dueno" });
@@ -65,6 +67,7 @@ export const actualizarProyectoAction = accion(async (formData) => {
     presupuestoCents: optCents(formData.get("presupuesto")),
     usaCortes: Boolean(formData.get("usaCortes")),
     dividirGastos: Boolean(formData.get("dividirGastos")),
+    requiereAprobacion: Boolean(formData.get("requiereAprobacion")),
   });
 
   revalidatePath("/");
@@ -206,12 +209,13 @@ async function datosMovimiento(proyectoId: number, formData: FormData, dividir: 
 
 export const crearMovimientoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
-  const { proyecto } = await requireProyecto(proyectoId, "editor");
+  const { user, proyecto, puedeAprobar } = await requireProyecto(proyectoId, "editor");
   const { data, divisionIds } = await datosMovimiento(proyectoId, formData, proyecto.dividirGastos);
   const fotoUrl = await saveUploadedFile(formData.get("foto") as File | null, `proyecto-${proyectoId}`);
+  const estado = estadoInicial(data.tipo, proyecto.requiereAprobacion, puedeAprobar);
 
   await db.transaction(async (tx) => {
-    const mov = await tx.orm.public.Movimiento.create({ ...data, proyectoId, fotoUrl });
+    const mov = await tx.orm.public.Movimiento.create({ ...data, proyectoId, fotoUrl, estado, creadoPorId: user.id });
     for (const participanteId of divisionIds) {
       await tx.orm.public.MovimientoParticipante.create({ movimientoId: mov.id, participanteId });
     }
@@ -223,7 +227,7 @@ export const crearMovimientoAction = accion(async (formData) => {
 export const actualizarMovimientoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
-  const { proyecto } = await requireProyecto(proyectoId, "editor");
+  const { proyecto, puedeAprobar } = await requireProyecto(proyectoId, "editor");
   const existente = await db.orm.public.Movimiento.first({ id });
   if (!existente || existente.proyectoId !== proyectoId) throw new Aviso("Movimiento invalido");
   if (existente.corteId) {
@@ -233,8 +237,15 @@ export const actualizarMovimientoAction = accion(async (formData) => {
   const { data, divisionIds } = await datosMovimiento(proyectoId, formData, proyecto.dividirGastos);
   const fotoUrl = await saveUploadedFile(formData.get("foto") as File | null, `proyecto-${proyectoId}`);
 
+  const estado = estadoTrasEditar(existente.estado, data.tipo, proyecto.requiereAprobacion, puedeAprobar);
+
   await db.transaction(async (tx) => {
-    await tx.orm.public.Movimiento.where({ id }).updateFirst({ ...data, ...(fotoUrl ? { fotoUrl } : {}) });
+    await tx.orm.public.Movimiento.where({ id }).updateFirst({
+      ...data,
+      estado,
+      ...(puedeAprobar ? {} : { revisadoPorId: null, revisadoEn: null }),
+      ...(fotoUrl ? { fotoUrl } : {}),
+    });
     await tx.orm.public.MovimientoParticipante.where((d) => d.movimientoId.eq(id)).deleteAll();
     for (const participanteId of divisionIds) {
       await tx.orm.public.MovimientoParticipante.create({ movimientoId: id, participanteId });
@@ -255,6 +266,25 @@ export const eliminarMovimientoAction = accion(async (formData) => {
     if (corte?.closedAt) throw new Aviso("El movimiento esta en un corte cerrado");
   }
   await db.orm.public.Movimiento.where({ id }).deleteFirst();
+  revalidatePath(base(proyectoId), "layout");
+});
+
+export const revisarMovimientoAction = accion(async (formData) => {
+  const proyectoId = num(formData.get("proyectoId"));
+  const { user } = await requireProyecto(proyectoId, "aprobador");
+  const id = num(formData.get("id"));
+  const montoCents = num(formData.get("montoCents"));
+  const estado = text(formData.get("estado"));
+  if ((estado !== "aprobado" && estado !== "rechazado") || !Number.isInteger(id) || !Number.isInteger(montoCents)) {
+    throw new Aviso("Solicitud inválida");
+  }
+  // Un solo UPDATE condicional: se aprueba lo que se vio; si ya lo revisaron o cambio el monto, no toca nada.
+  const filas = await db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId))
+    .where((m) => m.id.eq(id))
+    .where((m) => m.estado.eq("por_aprobar"))
+    .where((m) => m.montoCents.eq(montoCents))
+    .updateAll({ estado, revisadoPorId: user.id, revisadoEn: new Date() });
+  if (filas.length === 0) throw new Aviso("Ese gasto cambió o ya fue revisado. Actualiza e inténtalo de nuevo.");
   revalidatePath(base(proyectoId), "layout");
 });
 
@@ -379,6 +409,7 @@ export const crearCorteAction = accion(async (formData) => {
     });
     await tx.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId))
       .where((m) => m.corteId.isNull())
+      .where((m) => m.estado.eq("aprobado"))
       .where((m) => m.fecha.gte(startDate))
       .where((m) => m.fecha.lte(endDate))
       .updateAll({ corteId: created.id });
@@ -416,6 +447,7 @@ export const agregarPendientesACorteAction = accion(async (formData) => {
   if (ids.length > 0) {
     await db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId))
       .where((m) => m.corteId.isNull())
+      .where((m) => m.estado.eq("aprobado"))
       .where((m) => m.id.in(ids))
       .updateAll({ corteId });
   }
