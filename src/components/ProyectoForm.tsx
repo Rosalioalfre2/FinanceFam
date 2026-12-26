@@ -11,6 +11,8 @@ import InputAdornment from "@mui/material/InputAdornment";
 import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import EmojiPickerField from "@/src/components/EmojiPickerField";
+import AccionForm from "@/src/components/AccionForm";
+import type { Accion } from "@/src/components/useAccion";
 
 export type ProyectoFormDefaults = {
   nombre?: string;
@@ -27,17 +29,38 @@ export default function ProyectoForm({
   defaultValues,
   submitLabel = "Crear proyecto",
   isEdit = false,
+  organizaciones,
 }: {
-  action: (formData: FormData) => void | Promise<void>;
+  action: Accion;
   proyectoId?: number;
   defaultValues?: ProyectoFormDefaults;
   submitLabel?: string;
   isEdit?: boolean;
+  /** Solo al crear: la organizacion de un proyecto no se cambia despues. */
+  organizaciones?: { id: number; nombre: string }[];
 }) {
   return (
-    <form action={action}>
+    <AccionForm action={action} ok="Proyecto guardado">
       <Stack spacing={2.5}>
         {proyectoId != null && <input type="hidden" name="proyectoId" value={proyectoId} />}
+
+        {organizaciones && (
+          <TextField
+            select
+            label="Organización"
+            name="organizacionId"
+            defaultValue={organizaciones[0]?.id}
+            required
+            fullWidth
+            slotProps={{ select: { native: true } }}
+          >
+            {organizaciones.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.nombre}
+              </option>
+            ))}
+          </TextField>
+        )}
 
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
           <EmojiPickerField name="emoji" label="Ícono del proyecto" defaultValue={defaultValues?.emoji ?? "📁"} />
@@ -137,6 +160,6 @@ export default function ProyectoForm({
           {submitLabel}
         </Button>
       </Stack>
-    </form>
+    </AccionForm>
   );
 }

@@ -1,7 +1,9 @@
+import { Aviso } from "@/src/lib/avisos";
+
 export function parseDateOnly(value: FormDataEntryValue | null): Date {
   const s = String(value ?? "");
   const d = new Date(s); // "YYYY-MM-DD" -> medianoche UTC (ECMA-262)
-  if (Number.isNaN(d.getTime())) throw new Error(`Fecha invalida: "${s}"`);
+  if (Number.isNaN(d.getTime())) throw new Aviso(`Fecha invalida: "${s}"`);
   return d;
 }
 

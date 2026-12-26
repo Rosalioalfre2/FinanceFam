@@ -17,6 +17,7 @@ import { getCurrentUser } from "@/src/lib/auth";
 import { listProyectosDe, type Rol } from "@/src/lib/proyectos";
 import { getTotales } from "@/src/lib/queries/proyectos";
 import { formatCents } from "@/src/lib/money";
+import { listOrgsDe } from "@/src/lib/organizaciones";
 import AppShell from "@/src/components/AppShell";
 import AmountText from "@/src/components/AmountText";
 import EmptyState from "@/src/components/EmptyState";
@@ -38,7 +39,7 @@ export default async function Home() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const proyectos = await listProyectosDe(user.id);
+  const [proyectos, organizaciones] = await Promise.all([listProyectosDe(user.id), listOrgsDe(user.id)]);
   const totalesList = await Promise.all(proyectos.map((p) => getTotales(p.id)));
   const items = proyectos.map((proyecto, idx) => ({
     proyecto,
@@ -62,33 +63,51 @@ export default async function Home() {
             </Typography>
           </Box>
 
-          <LinkButton
-            href="/proyectos/nuevo"
-            variant="contained"
-            size="large"
-            startIcon={<AddRoundedIcon />}
-            sx={{ alignSelf: { xs: "stretch", sm: "center" }, flexShrink: 0 }}
-          >
-            Nuevo proyecto
-          </LinkButton>
+          {organizaciones.length > 0 && (
+            <LinkButton
+              href="/proyectos/nuevo"
+              variant="contained"
+              size="large"
+              startIcon={<AddRoundedIcon />}
+              sx={{ alignSelf: { xs: "stretch", sm: "center" }, flexShrink: 0 }}
+            >
+              Nuevo proyecto
+            </LinkButton>
+          )}
         </Stack>
 
-        {items.length === 0 ? (
+        {organizaciones.length === 0 && (
           <Paper variant="outlined">
             <EmptyState
               icon={<FolderOpenRoundedIcon fontSize="medium" />}
-              title="Todavía no tienes proyectos"
-              description="Crea tu primer proyecto para llevar el control de ingresos, gastos y presupuestos de forma sencilla."
-              action={
-                <LinkButton href="/proyectos/nuevo" variant="contained" size="large" startIcon={<AddRoundedIcon />}>
-                  Crear mi primer proyecto
-                </LinkButton>
-              }
+              title="Todavía no perteneces a ninguna organización"
+              description="Pide a un administrador que te agregue para ver o crear proyectos."
             />
           </Paper>
-        ) : (
+        )}
+
+        {organizaciones.map((org) => {
+          const propios = items.filter((i) => i.proyecto.organizacionId === org.id);
+          return (
+            <Stack key={org.id} spacing={2}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "space-between" }}>
+                <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                  {org.nombre}
+                </Typography>
+                {org.rol === "admin" && (
+                  <LinkButton href={`/organizaciones/${org.id}`} variant="outlined" size="small">
+                    Administrar
+                  </LinkButton>
+                )}
+              </Stack>
+
+              {propios.length === 0 ? (
+                <Typography variant="body2" color="text.secondary">
+                  Aún no tienes proyectos en esta organización.
+                </Typography>
+              ) : (
           <Grid container spacing={2.5}>
-            {items.map(({ proyecto, totales }) => {
+            {propios.map(({ proyecto, totales }) => {
               const presupuesto = proyecto.presupuestoCents;
               const avancePct = presupuesto ? Math.round((totales.gastoCents / presupuesto) * 100) : null;
               const progressColor =
@@ -96,7 +115,7 @@ export default async function Home() {
               const puedeEditar = proyecto.rol === "dueno" || proyecto.rol === "editor";
 
               return (
-                <Grid key={proyecto.id} size={{ xs: 12, sm: 6, lg: items.length === 1 ? 6 : 4 }}>
+                <Grid key={proyecto.id} size={{ xs: 12, sm: 6, lg: propios.length === 1 ? 6 : 4 }}>
                   <Card
                     sx={{
                       height: "100%",
@@ -241,7 +260,10 @@ export default async function Home() {
               );
             })}
           </Grid>
-        )}
+              )}
+            </Stack>
+          );
+        })}
       </Stack>
     </AppShell>
   );

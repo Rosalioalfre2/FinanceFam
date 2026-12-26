@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { db } from "@/src/prisma/db";
 import { requireUser, type CurrentUser } from "@/src/lib/auth";
+import { listOrgsDe, rolEnOrg } from "@/src/lib/organizaciones";
+import { Aviso } from "@/src/lib/avisos";
 
 export type Rol = "dueno" | "editor" | "lector";
 const RANGO: Record<Rol, number> = { lector: 1, editor: 2, dueno: 3 };
@@ -19,7 +21,8 @@ function getProyecto(id: number) {
 
 /**
  * Punto unico de autorizacion: toda pagina y accion de un proyecto pasa por aqui.
- * Sin membresia responde 404 (no revela que el proyecto existe).
+ * El admin de la organizacion actua como dueno de todos sus proyectos; los demas necesitan
+ * membresia en la organizacion y en el proyecto. Sin acceso responde 404 (no revela que existe).
  * `minimo` es el rol minimo requerido; si no alcanza lanza error.
  */
 export async function requireProyecto(proyectoId: number, minimo: Rol = "lector"): Promise<AccesoProyecto> {
@@ -31,20 +34,28 @@ export async function requireProyecto(proyectoId: number, minimo: Rol = "lector"
       .where((m) => m.userId.eq(user.id))
       .first(),
   ]);
-  if (!proyecto || !miembro) notFound();
-  const rol = miembro.rol as Rol;
-  if (RANGO[rol] < RANGO[minimo]) throw new Error("No tienes permiso para esta accion");
+  if (!proyecto) notFound();
+  const rolOrg = await rolEnOrg(proyecto.organizacionId, user.id);
+  const rol: Rol | null = rolOrg === "admin" ? "dueno" : rolOrg ? ((miembro?.rol as Rol) ?? null) : null;
+  if (!rol) notFound();
+  if (RANGO[rol] < RANGO[minimo]) throw new Aviso("No tienes permiso para esta acción");
   return { user, proyecto, rol, puedeEditar: RANGO[rol] >= RANGO.editor, esDueno: rol === "dueno" };
 }
 
-/** Proyectos del usuario con su rol, ordenados por nombre. */
+/** Proyectos visibles para el usuario con su rol, ordenados por nombre. */
 export async function listProyectosDe(userId: number) {
-  const membresias = await db.orm.public.MiembroProyecto.where((m) => m.userId.eq(userId)).all();
-  if (membresias.length === 0) return [];
-  const ids = membresias.map((m) => m.proyectoId);
-  const proyectos = await db.orm.public.Proyecto.where((p) => p.id.in(ids)).all();
+  const [orgs, membresias] = await Promise.all([
+    listOrgsDe(userId),
+    db.orm.public.MiembroProyecto.where((m) => m.userId.eq(userId)).all(),
+  ]);
+  if (orgs.length === 0) return [];
+  const rolOrg = new Map(orgs.map((o) => [o.id, o.rol]));
   const rolDe = new Map(membresias.map((m) => [m.proyectoId, m.rol as Rol]));
+  const proyectos = await db.orm.public.Proyecto.where((p) => p.organizacionId.in([...rolOrg.keys()])).all();
   return proyectos
-    .map((p) => ({ ...p, rol: rolDe.get(p.id)! }))
+    .flatMap((p) => {
+      const rol: Rol | undefined = rolOrg.get(p.organizacionId) === "admin" ? "dueno" : rolDe.get(p.id);
+      return rol ? [{ ...p, rol }] : [];
+    })
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
 }

@@ -14,6 +14,7 @@ import LockResetRoundedIcon from "@mui/icons-material/LockResetRounded";
 import { getUser } from "@/src/lib/queries/users";
 import { updateUserAction, changePasswordAction } from "@/src/lib/actions/users";
 import LinkButton from "@/src/components/LinkButton";
+import AccionForm from "@/src/components/AccionForm";
 
 export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/[id]">) {
   const { id } = await props.params;
@@ -48,7 +49,7 @@ export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/
         <Typography variant="h6" sx={{ mb: 2 }}>
           Datos y permisos
         </Typography>
-        <form action={updateUserAction}>
+        <AccionForm action={updateUserAction} ok="Cuenta actualizada">
           <Stack spacing={2}>
             <input type="hidden" name="id" value={user.id} />
             <TextField label="Nombre" name="name" defaultValue={user.name} required fullWidth />
@@ -79,7 +80,7 @@ export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/
               Guardar cambios
             </Button>
           </Stack>
-        </form>
+        </AccionForm>
       </Paper>
 
       <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 } }}>
@@ -89,7 +90,7 @@ export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Establece una nueva contraseña para esta cuenta.
         </Typography>
-        <form action={changePasswordAction}>
+        <AccionForm action={changePasswordAction} ok="Contraseña actualizada">
           <Stack spacing={2}>
             <input type="hidden" name="id" value={user.id} />
             <TextField label="Nueva contraseña" name="password" type="password" required fullWidth />
@@ -97,7 +98,7 @@ export default async function EditUsuarioPage(props: PageProps<"/admin/usuarios/
               Actualizar contraseña
             </Button>
           </Stack>
-        </form>
+        </AccionForm>
       </Paper>
     </Stack>
   );

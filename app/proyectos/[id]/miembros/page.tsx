@@ -22,6 +22,7 @@ import {
 import ConfirmForm from "@/src/components/ConfirmForm";
 import EmptyState from "@/src/components/EmptyState";
 import AgregarMiembro from "./AgregarMiembro";
+import AccionForm from "@/src/components/AccionForm";
 
 const ROL_LABEL: Record<Rol, string> = {
   dueno: "Dueño",
@@ -145,7 +146,7 @@ export default async function ProyectoMiembrosPage({
                                 spacing={1}
                                 sx={{ alignItems: "center", flexWrap: "wrap", justifyContent: { xs: "flex-end", sm: "flex-end" } }}
                               >
-                                <form action={cambiarRolMiembroAction}>
+                                <AccionForm action={cambiarRolMiembroAction} ok="Rol actualizado">
                                   <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                                     <input type="hidden" name="proyectoId" value={proyecto.id} />
                                     <input type="hidden" name="userId" value={m.userId} />
@@ -166,11 +167,11 @@ export default async function ProyectoMiembrosPage({
                                       Guardar
                                     </Button>
                                   </Stack>
-                                </form>
+                                </AccionForm>
 
                                 {!unicoDueno && (
                                   <ConfirmForm
-                                    action={quitarMiembroAction}
+                                    action={quitarMiembroAction} ok="Listo"
                                     confirmMessage={
                                       esYo
                                         ? "¿Salir de este proyecto? Perderás acceso hasta que otro dueño te vuelva a invitar."
@@ -217,7 +218,7 @@ export default async function ProyectoMiembrosPage({
                     </Typography>
                   </Box>
                   <ConfirmForm
-                    action={quitarMiembroAction}
+                    action={quitarMiembroAction} ok="Listo"
                     confirmMessage="¿Seguro que quieres salir de este proyecto?"
                   >
                     <input type="hidden" name="proyectoId" value={proyecto.id} />

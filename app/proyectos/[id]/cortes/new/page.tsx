@@ -24,6 +24,7 @@ import DateField from "@/src/components/DateField";
 import EmptyState from "@/src/components/EmptyState";
 import LinkButton from "@/src/components/LinkButton";
 import StatCard from "@/src/components/StatCard";
+import AccionForm from "@/src/components/AccionForm";
 
 export default async function NuevoCorteProyectoPage({
   params,
@@ -232,7 +233,7 @@ export default async function NuevoCorteProyectoPage({
                   {pendientesEnRango.length === 1 ? "movimiento quedará" : "movimientos quedarán"} cerrados dentro del
                   corte. Si luego necesitas corregirlo, podrás revertir el corte.
                 </Typography>
-                <form action={crearCorteAction}>
+                <AccionForm action={crearCorteAction} ok="Corte creado">
                   <input type="hidden" name="proyectoId" value={proyectoId} />
                   <input type="hidden" name="nombre" value={nombre} />
                   <input type="hidden" name="startDate" value={startDate} />
@@ -246,7 +247,7 @@ export default async function NuevoCorteProyectoPage({
                   >
                     Confirmar y cerrar corte
                   </Button>
-                </form>
+                </AccionForm>
               </Stack>
             </Paper>
           )}

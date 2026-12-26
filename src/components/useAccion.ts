@@ -2,23 +2,31 @@
 
 import { useTransition } from "react";
 import { toast } from "react-toastify";
+import type { Resultado } from "@/src/lib/avisos";
+
+export type Accion = (formData: FormData) => Promise<Resultado>;
 
 /** Corre una server action con toast de exito/error. */
 export function useAccion() {
   const [pendiente, startTransition] = useTransition();
 
   const ejecutar = (
-    action: (fd: FormData) => Promise<void>,
+    action: Accion,
     fd: FormData,
     { ok, error, alTerminar }: { ok: string; error: string; alTerminar?: () => void },
   ) =>
     startTransition(async () => {
       try {
-        await action(fd);
+        const r = await action(fd);
+        if (r?.error) return void toast.error(r.error);
         toast.success(ok);
         alTerminar?.();
-      } catch {
-        // En produccion Next oculta el mensaje de la action, por eso se usa texto propio.
+      } catch (e) {
+        // Un redirect() de la action llega como excepcion: es exito y Next debe recibirla.
+        if ((e as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")) {
+          toast.success(ok);
+          throw e;
+        }
         toast.error(error);
       }
     });

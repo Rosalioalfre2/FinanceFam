@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { db } from "@/src/prisma/db";
 import { requireUser } from "@/src/lib/auth";
 import { requireProyecto, type Rol } from "@/src/lib/proyectos";
+import { rolEnOrg } from "@/src/lib/organizaciones";
 import { inputToCents } from "@/src/lib/money";
 import { parseDateOnly } from "@/src/lib/date";
 import { saveUploadedFile } from "@/src/lib/uploads";
+import { accion, Aviso } from "@/src/lib/avisos";
 
 const ROLES: Rol[] = ["dueno", "editor", "lector"];
 const text = (v: FormDataEntryValue | null) => String(v ?? "").trim();
@@ -18,20 +20,23 @@ const base = (proyectoId: number) => `/proyectos/${proyectoId}`;
 
 function rolValido(v: FormDataEntryValue | null): Rol {
   const rol = text(v) as Rol;
-  if (!ROLES.includes(rol)) throw new Error("Rol invalido");
+  if (!ROLES.includes(rol)) throw new Aviso("Rol inválido");
   return rol;
 }
 
 // ── Proyecto ──
 
-export async function crearProyectoAction(formData: FormData) {
+export const crearProyectoAction = accion(async (formData) => {
   const user = await requireUser();
   const nombre = text(formData.get("nombre"));
-  if (!nombre) throw new Error("El nombre es obligatorio");
+  if (!nombre) throw new Aviso("El nombre es obligatorio");
+  const organizacionId = num(formData.get("organizacionId"));
+  if (!(await rolEnOrg(organizacionId, user.id))) throw new Aviso("Elige una de tus organizaciones");
 
   const proyecto = await db.transaction(async (tx) => {
     const p = await tx.orm.public.Proyecto.create({
       nombre,
+      organizacionId,
       emoji: text(formData.get("emoji")) || "📁",
       descripcion: optText(formData.get("descripcion")),
       presupuestoCents: optCents(formData.get("presupuesto")),
@@ -45,13 +50,13 @@ export async function crearProyectoAction(formData: FormData) {
 
   revalidatePath("/");
   redirect(base(proyecto.id));
-}
+});
 
-export async function actualizarProyectoAction(formData: FormData) {
+export const actualizarProyectoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "dueno");
   const nombre = text(formData.get("nombre"));
-  if (!nombre) throw new Error("El nombre es obligatorio");
+  if (!nombre) throw new Aviso("El nombre es obligatorio");
 
   await db.orm.public.Proyecto.where({ id: proyectoId }).updateFirst({
     nombre,
@@ -65,37 +70,40 @@ export async function actualizarProyectoAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath(base(proyectoId), "layout");
   redirect(`${base(proyectoId)}/ajustes`);
-}
+});
 
-export async function eliminarProyectoAction(formData: FormData) {
+export const eliminarProyectoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const { proyecto } = await requireProyecto(proyectoId, "dueno");
   // Confirmacion explicita: borrar es irreversible y arrastra todos sus movimientos.
   if (text(formData.get("confirmar")) !== proyecto.nombre) {
-    throw new Error("Escribe el nombre del proyecto para confirmar");
+    throw new Aviso("Escribe el nombre del proyecto para confirmar");
   }
   await db.orm.public.Proyecto.where({ id: proyectoId }).deleteFirst();
   revalidatePath("/");
   redirect("/");
-}
+});
 
 // ── Miembros ──
 
-export async function agregarMiembroAction(formData: FormData) {
+export const agregarMiembroAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
-  await requireProyecto(proyectoId, "dueno");
+  const { proyecto } = await requireProyecto(proyectoId, "dueno");
   const username = text(formData.get("username")).toLowerCase();
   const user = await db.orm.public.User.first((u) => u.username.eq(username));
-  if (!user || !user.active) throw new Error("Usuario no encontrado");
+  if (!user || !user.active) throw new Aviso("Usuario no encontrado");
+  if (!(await rolEnOrg(proyecto.organizacionId, user.id))) {
+    throw new Aviso("Ese usuario no pertenece a la organización del proyecto");
+  }
 
   const existe = await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
     .where((m) => m.userId.eq(user.id))
     .first();
-  if (existe) throw new Error("Ya es miembro del proyecto");
+  if (existe) throw new Aviso("Ya es miembro del proyecto");
 
   await db.orm.public.MiembroProyecto.create({ proyectoId, userId: user.id, rol: rolValido(formData.get("rol")) });
   revalidatePath(`${base(proyectoId)}/miembros`);
-}
+});
 
 async function otrosDuenos(proyectoId: number, excluirUserId: number) {
   const duenos = await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
@@ -104,22 +112,22 @@ async function otrosDuenos(proyectoId: number, excluirUserId: number) {
   return duenos.filter((m) => m.userId !== excluirUserId).length;
 }
 
-export async function cambiarRolMiembroAction(formData: FormData) {
+export const cambiarRolMiembroAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "dueno");
   const userId = num(formData.get("userId"));
   const rol = rolValido(formData.get("rol"));
   if (rol !== "dueno" && (await otrosDuenos(proyectoId, userId)) === 0) {
-    throw new Error("El proyecto debe tener al menos un dueno");
+    throw new Aviso("El proyecto debe tener al menos un dueño");
   }
   await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
     .where((m) => m.userId.eq(userId))
     .updateFirst({ rol });
   revalidatePath(`${base(proyectoId)}/miembros`);
-}
+});
 
 /** Dueno quita a cualquiera; cualquier miembro puede salirse. Siempre queda un dueno. */
-export async function quitarMiembroAction(formData: FormData) {
+export const quitarMiembroAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const userId = num(formData.get("userId"));
   const actual = await requireUser();
@@ -131,7 +139,7 @@ export async function quitarMiembroAction(formData: FormData) {
     .first();
   if (!objetivo) return;
   if (objetivo.rol === "dueno" && (await otrosDuenos(proyectoId, userId)) === 0) {
-    throw new Error("El proyecto debe tener al menos un dueno");
+    throw new Aviso("El proyecto debe tener al menos un dueño");
   }
   await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
     .where((m) => m.userId.eq(userId))
@@ -140,35 +148,35 @@ export async function quitarMiembroAction(formData: FormData) {
   revalidatePath("/");
   if (esSalida) redirect("/");
   revalidatePath(`${base(proyectoId)}/miembros`);
-}
+});
 
 // ── Movimientos ──
 
 async function datosMovimiento(proyectoId: number, formData: FormData, dividir: boolean) {
   const tipoRaw = text(formData.get("tipo"));
-  if (tipoRaw !== "ingreso" && tipoRaw !== "gasto") throw new Error("Tipo invalido");
+  if (tipoRaw !== "ingreso" && tipoRaw !== "gasto") throw new Aviso("Tipo invalido");
   const tipo: "ingreso" | "gasto" = tipoRaw;
 
   const categoriaId = text(formData.get("categoriaId")) ? num(formData.get("categoriaId")) : null;
   if (categoriaId) {
     const cat = await db.orm.public.Categoria.first({ id: categoriaId });
-    if (!cat || cat.proyectoId !== proyectoId) throw new Error("Categoria invalida");
+    if (!cat || cat.proyectoId !== proyectoId) throw new Aviso("Categoria invalida");
   }
   const subcategoriaId = categoriaId && text(formData.get("subcategoriaId")) ? num(formData.get("subcategoriaId")) : null;
   if (subcategoriaId) {
     const sub = await db.orm.public.Subcategoria.first({ id: subcategoriaId });
-    if (!sub || sub.categoriaId !== categoriaId) throw new Error("Subcategoria invalida");
+    if (!sub || sub.categoriaId !== categoriaId) throw new Aviso("Subcategoria invalida");
   }
   const participanteId = text(formData.get("participanteId")) ? num(formData.get("participanteId")) : null;
   const divisionIds = dividir ? formData.getAll("divisionIds").map(num) : [];
   for (const id of [participanteId, ...divisionIds]) {
     if (id == null) continue;
     const p = await db.orm.public.Participante.first({ id });
-    if (!p || p.proyectoId !== proyectoId) throw new Error("Participante invalido");
+    if (!p || p.proyectoId !== proyectoId) throw new Aviso("Participante invalido");
   }
 
   const montoCents = inputToCents(formData.get("monto"));
-  if (montoCents <= 0) throw new Error("El monto debe ser mayor a cero");
+  if (montoCents <= 0) throw new Aviso("El monto debe ser mayor a cero");
 
   return {
     data: {
@@ -185,7 +193,7 @@ async function datosMovimiento(proyectoId: number, formData: FormData, dividir: 
   };
 }
 
-export async function crearMovimientoAction(formData: FormData) {
+export const crearMovimientoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const { proyecto } = await requireProyecto(proyectoId, "editor");
   const { data, divisionIds } = await datosMovimiento(proyectoId, formData, proyecto.dividirGastos);
@@ -199,17 +207,17 @@ export async function crearMovimientoAction(formData: FormData) {
   });
 
   revalidatePath(base(proyectoId), "layout");
-}
+});
 
-export async function actualizarMovimientoAction(formData: FormData) {
+export const actualizarMovimientoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   const { proyecto } = await requireProyecto(proyectoId, "editor");
   const existente = await db.orm.public.Movimiento.first({ id });
-  if (!existente || existente.proyectoId !== proyectoId) throw new Error("Movimiento invalido");
+  if (!existente || existente.proyectoId !== proyectoId) throw new Aviso("Movimiento invalido");
   if (existente.corteId) {
     const corte = await db.orm.public.Corte.first({ id: existente.corteId });
-    if (corte?.closedAt) throw new Error("El movimiento esta en un corte cerrado");
+    if (corte?.closedAt) throw new Aviso("El movimiento esta en un corte cerrado");
   }
   const { data, divisionIds } = await datosMovimiento(proyectoId, formData, proyecto.dividirGastos);
   const fotoUrl = await saveUploadedFile(formData.get("foto") as File | null, `proyecto-${proyectoId}`);
@@ -223,35 +231,35 @@ export async function actualizarMovimientoAction(formData: FormData) {
   });
 
   revalidatePath(base(proyectoId), "layout");
-}
+});
 
-export async function eliminarMovimientoAction(formData: FormData) {
+export const eliminarMovimientoAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   const existente = await db.orm.public.Movimiento.first({ id });
-  if (!existente || existente.proyectoId !== proyectoId) throw new Error("Movimiento invalido");
+  if (!existente || existente.proyectoId !== proyectoId) throw new Aviso("Movimiento invalido");
   if (existente.corteId) {
     const corte = await db.orm.public.Corte.first({ id: existente.corteId });
-    if (corte?.closedAt) throw new Error("El movimiento esta en un corte cerrado");
+    if (corte?.closedAt) throw new Aviso("El movimiento esta en un corte cerrado");
   }
   await db.orm.public.Movimiento.where({ id }).deleteFirst();
   revalidatePath(base(proyectoId), "layout");
-}
+});
 
 // ── Categorias ──
 
 async function categoriaDelProyecto(proyectoId: number, id: number) {
   const cat = await db.orm.public.Categoria.first({ id });
-  if (!cat || cat.proyectoId !== proyectoId) throw new Error("Categoria invalida");
+  if (!cat || cat.proyectoId !== proyectoId) throw new Aviso("Categoria invalida");
   return cat;
 }
 
-export async function crearCategoriaAction(formData: FormData) {
+export const crearCategoriaAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "editor");
   const nombre = text(formData.get("nombre"));
-  if (!nombre) throw new Error("El nombre es obligatorio");
+  if (!nombre) throw new Aviso("El nombre es obligatorio");
   await db.orm.public.Categoria.create({
     proyectoId,
     nombre,
@@ -259,9 +267,9 @@ export async function crearCategoriaAction(formData: FormData) {
     presupuestoCents: optCents(formData.get("presupuesto")),
   });
   revalidatePath(`${base(proyectoId)}/categorias`);
-}
+});
 
-export async function actualizarCategoriaAction(formData: FormData) {
+export const actualizarCategoriaAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
@@ -272,18 +280,18 @@ export async function actualizarCategoriaAction(formData: FormData) {
     presupuestoCents: optCents(formData.get("presupuesto")),
   });
   revalidatePath(base(proyectoId), "layout");
-}
+});
 
-export async function eliminarCategoriaAction(formData: FormData) {
+export const eliminarCategoriaAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   await categoriaDelProyecto(proyectoId, id);
   await db.orm.public.Categoria.where({ id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/categorias`);
-}
+});
 
-export async function crearSubcategoriaAction(formData: FormData) {
+export const crearSubcategoriaAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "editor");
   const categoriaId = num(formData.get("categoriaId"));
@@ -294,9 +302,9 @@ export async function crearSubcategoriaAction(formData: FormData) {
     emoji: optText(formData.get("emoji")),
   });
   revalidatePath(`${base(proyectoId)}/categorias`);
-}
+});
 
-export async function eliminarSubcategoriaAction(formData: FormData) {
+export const eliminarSubcategoriaAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "editor");
   const sub = await db.orm.public.Subcategoria.first({ id: num(formData.get("id")) });
@@ -304,50 +312,50 @@ export async function eliminarSubcategoriaAction(formData: FormData) {
   await categoriaDelProyecto(proyectoId, sub.categoriaId);
   await db.orm.public.Subcategoria.where({ id: sub.id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/categorias`);
-}
+});
 
 // ── Participantes ──
 
-export async function crearParticipanteAction(formData: FormData) {
+export const crearParticipanteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   await requireProyecto(proyectoId, "editor");
   const nombre = text(formData.get("nombre"));
-  if (!nombre) throw new Error("El nombre es obligatorio");
+  if (!nombre) throw new Aviso("El nombre es obligatorio");
   await db.orm.public.Participante.create({ proyectoId, nombre, emoji: text(formData.get("emoji")) || "👤" });
   revalidatePath(`${base(proyectoId)}/participantes`);
-}
+});
 
-export async function actualizarParticipanteAction(formData: FormData) {
+export const actualizarParticipanteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   const p = await db.orm.public.Participante.first({ id });
-  if (!p || p.proyectoId !== proyectoId) throw new Error("Participante invalido");
+  if (!p || p.proyectoId !== proyectoId) throw new Aviso("Participante invalido");
   const nombre = text(formData.get("nombre"));
-  if (!nombre) throw new Error("El nombre es obligatorio");
+  if (!nombre) throw new Aviso("El nombre es obligatorio");
   await db.orm.public.Participante.where({ id }).updateFirst({ nombre, emoji: text(formData.get("emoji")) || "👤" });
   revalidatePath(base(proyectoId), "layout");
-}
+});
 
-export async function eliminarParticipanteAction(formData: FormData) {
+export const eliminarParticipanteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   const p = await db.orm.public.Participante.first({ id });
-  if (!p || p.proyectoId !== proyectoId) throw new Error("Participante invalido");
+  if (!p || p.proyectoId !== proyectoId) throw new Aviso("Participante invalido");
   await db.orm.public.Participante.where({ id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/participantes`);
-}
+});
 
 // ── Cortes (sprints, opcionales por proyecto) ──
 
-export async function crearCorteAction(formData: FormData) {
+export const crearCorteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const { user, proyecto } = await requireProyecto(proyectoId, "editor");
-  if (!proyecto.usaCortes) throw new Error("Este proyecto no usa cortes");
+  if (!proyecto.usaCortes) throw new Aviso("Este proyecto no usa cortes");
   const startDate = parseDateOnly(formData.get("startDate"));
   const endDate = parseDateOnly(formData.get("endDate"));
-  if (startDate > endDate) throw new Error("Rango de fechas invalido");
+  if (startDate > endDate) throw new Aviso("Rango de fechas invalido");
 
   const corte = await db.transaction(async (tx) => {
     const created = await tx.orm.public.Corte.create({
@@ -368,14 +376,14 @@ export async function crearCorteAction(formData: FormData) {
 
   revalidatePath(base(proyectoId), "layout");
   redirect(`${base(proyectoId)}/cortes/${corte.id}`);
-}
+});
 
-export async function revertirCorteAction(formData: FormData) {
+export const revertirCorteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   const corte = await db.orm.public.Corte.first({ id });
-  if (!corte || corte.proyectoId !== proyectoId) throw new Error("Corte invalido");
+  if (!corte || corte.proyectoId !== proyectoId) throw new Aviso("Corte invalido");
 
   await db.transaction(async (tx) => {
     await tx.orm.public.Movimiento.where((m) => m.corteId.eq(id)).updateAll({ corteId: null });
@@ -384,14 +392,14 @@ export async function revertirCorteAction(formData: FormData) {
 
   revalidatePath(base(proyectoId), "layout");
   redirect(`${base(proyectoId)}/cortes`);
-}
+});
 
-export async function agregarPendientesACorteAction(formData: FormData) {
+export const agregarPendientesACorteAction = accion(async (formData) => {
   const proyectoId = num(formData.get("proyectoId"));
   const corteId = num(formData.get("corteId"));
   await requireProyecto(proyectoId, "editor");
   const corte = await db.orm.public.Corte.first({ id: corteId });
-  if (!corte || corte.proyectoId !== proyectoId) throw new Error("Corte invalido");
+  if (!corte || corte.proyectoId !== proyectoId) throw new Aviso("Corte invalido");
 
   const ids = formData.getAll("movimientoIds").map(num).filter((n) => Number.isFinite(n));
   if (ids.length > 0) {
@@ -403,4 +411,4 @@ export async function agregarPendientesACorteAction(formData: FormData) {
 
   revalidatePath(base(proyectoId), "layout");
   redirect(`${base(proyectoId)}/cortes/${corteId}`);
-}
+});

@@ -30,6 +30,7 @@ import LinkButton from "@/src/components/LinkButton";
 import ReporteCategorias from "@/src/components/ReporteCategorias";
 import ReporteLiquidacion from "@/src/components/ReporteLiquidacion";
 import StatCard from "@/src/components/StatCard";
+import AccionForm from "@/src/components/AccionForm";
 
 export default async function CorteDetalleProyectoPage({
   params,
@@ -113,6 +114,7 @@ export default async function CorteDetalleProyectoPage({
         {puedeEditar && (
           <ConfirmForm
             action={revertirCorteAction}
+            ok="Corte revertido"
             confirmMessage="¿Revertir este corte? Los movimientos volverán a quedar pendientes (sin corte) y este corte se eliminará."
           >
             <input type="hidden" name="proyectoId" value={proyectoId} />
@@ -184,11 +186,11 @@ export default async function CorteDetalleProyectoPage({
                 Selecciona movimientos que todavía no tienen corte si deseas incluirlos aquí.
               </Typography>
             </Box>
-            <form action={agregarPendientesACorteAction}>
+            <AccionForm action={agregarPendientesACorteAction} ok="Movimientos agregados">
               <input type="hidden" name="proyectoId" value={proyectoId} />
               <input type="hidden" name="corteId" value={corte.id} />
               <CortePendientesCheckboxes movimientos={pendientes} />
-            </form>
+            </AccionForm>
           </Stack>
         </Paper>
       )}

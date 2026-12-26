@@ -12,6 +12,12 @@ enum RolProyecto {
   lector = "lector"
 }
 
+enum RolOrganizacion {
+  @@type("pg/text@1")
+  admin   = "admin"
+  miembro = "miembro"
+}
+
 enum TipoMovimiento {
   @@type("pg/text@1")
   ingreso = "ingreso"
@@ -37,11 +43,41 @@ model User {
   createdAt    TimestamptzJsDate @default(now())
   updatedAt    TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
+  organizaciones      MiembroOrganizacion[]
   proyectosCreados    Proyecto[]
   membresias          MiembroProyecto[]
   cortesProyecto      Corte[]
 
   @@map("user")
+}
+
+// ── Organizaciones: cada proyecto pertenece a una ──
+
+model Organizacion {
+  id        Int               @id @default(autoincrement())
+  nombre    String
+  createdAt TimestamptzJsDate @default(now())
+  updatedAt TimestamptzJsDate @onCreate(now()) @onUpdate(now())
+
+  miembros  MiembroOrganizacion[]
+  proyectos Proyecto[]
+
+  @@map("organizacion")
+}
+
+model MiembroOrganizacion {
+  id             Int               @id @default(autoincrement())
+  organizacionId Int
+  organizacion   Organizacion      @relation(fields: [organizacionId], references: [id], onDelete: Cascade)
+  userId         Int
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rol            RolOrganizacion
+  createdAt      TimestamptzJsDate @default(now())
+
+  @@unique([organizacionId, userId])
+  @@index([userId])
+
+  @@map("miembroOrganizacion")
 }
 
 // ── Proyectos (modelo generico, reemplaza Tacuba/Casa) ──
@@ -54,6 +90,8 @@ model Proyecto {
   presupuestoCents Int?
   usaCortes        Boolean  @default(false)
   dividirGastos    Boolean  @default(false)
+  organizacionId   Int
+  organizacion     Organizacion @relation(fields: [organizacionId], references: [id])
   createdById      Int
   createdBy        User     @relation(fields: [createdById], references: [id])
   createdAt        TimestamptzJsDate @default(now())
@@ -67,6 +105,7 @@ model Proyecto {
   reportSettings ReportSettings[]
 
   @@index([createdById])
+  @@index([organizacionId])
 
   @@map("proyecto")
 }

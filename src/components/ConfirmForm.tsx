@@ -1,19 +1,20 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useRef, useState, type ComponentRef } from "react";
+import AccionForm, { type AccionFormProps } from "@/src/components/AccionForm";
 import ConfirmDialog from "@/src/components/ConfirmDialog";
 
 export default function ConfirmForm({
   confirmMessage = "¿Eliminar? Esta acción no se puede deshacer.",
   ...props
-}: ComponentProps<"form"> & { confirmMessage?: string }) {
-  const ref = useRef<HTMLFormElement>(null);
+}: AccionFormProps & { confirmMessage?: string }) {
+  const ref = useRef<ComponentRef<"form">>(null);
   const confirmado = useRef(false);
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <form
+      <AccionForm
         {...props}
         ref={ref}
         onSubmit={(e) => {

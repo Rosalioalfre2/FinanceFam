@@ -40,7 +40,7 @@ export default function CategoriaDialog({
       onSubmit={handleSubmit((_, e) =>
         ejecutar(categoria ? actualizarCategoriaAction : crearCategoriaAction, new FormData(e!.target), {
           ok: categoria ? "Categoría actualizada" : "Categoría creada",
-          error: "No se pudo guardar la categoría. ¿Ya existe una con ese nombre?",
+          error: "No se pudo guardar la categoría.",
           alTerminar: onClose,
         }),
       )}

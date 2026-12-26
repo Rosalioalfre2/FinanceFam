@@ -12,6 +12,10 @@
       "model": "Corte",
       "namespace": "public"
     },
+    "miembroOrganizacion": {
+      "model": "MiembroOrganizacion",
+      "namespace": "public"
+    },
     "miembroProyecto": {
       "model": "MiembroProyecto",
       "namespace": "public"
@@ -22,6 +26,10 @@
     },
     "movimientoParticipante": {
       "model": "MovimientoParticipante",
+      "namespace": "public"
+    },
+    "organizacion": {
+      "model": "Organizacion",
       "namespace": "public"
     },
     "participante": {
@@ -71,6 +79,19 @@
               {
                 "name": "todo",
                 "value": "todo"
+              }
+            ]
+          },
+          "RolOrganizacion": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "admin",
+                "value": "admin"
+              },
+              {
+                "name": "miembro",
+                "value": "miembro"
               }
             ]
           },
@@ -381,6 +402,106 @@
               },
               "namespaceId": "public",
               "table": "corte"
+            }
+          },
+          "MiembroOrganizacion": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizacionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RolOrganizacion",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "organizacion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organizacion",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organizacionId": {
+                  "column": "organizacionId"
+                },
+                "rol": {
+                  "column": "rol"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "miembroOrganizacion"
             }
           },
           "MiembroProyecto": {
@@ -820,6 +941,88 @@
               "table": "movimientoParticipante"
             }
           },
+          "Organizacion": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "miembros": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizacionId"
+                  ]
+                },
+                "to": {
+                  "model": "MiembroOrganizacion",
+                  "namespace": "public"
+                }
+              },
+              "proyectos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizacionId"
+                  ]
+                },
+                "to": {
+                  "model": "Proyecto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "organizacion"
+            }
+          },
           "Participante": {
             "fields": {
               "createdAt": {
@@ -989,6 +1192,13 @@
                   "kind": "scalar"
                 }
               },
+              "organizacionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "presupuestoCents": {
                 "nullable": true,
                 "type": {
@@ -1088,6 +1298,22 @@
                   "namespace": "public"
                 }
               },
+              "organizacion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organizacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Organizacion",
+                  "namespace": "public"
+                }
+              },
               "participantes": {
                 "cardinality": "1:N",
                 "on": {
@@ -1141,6 +1367,9 @@
                 },
                 "nombre": {
                   "column": "nombre"
+                },
+                "organizacionId": {
+                  "column": "organizacionId"
                 },
                 "presupuestoCents": {
                   "column": "presupuestoCents"
@@ -1433,6 +1662,21 @@
                   "namespace": "public"
                 }
               },
+              "organizaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "MiembroOrganizacion",
+                  "namespace": "public"
+                }
+              },
               "proyectosCreados": {
                 "cardinality": "1:N",
                 "on": {
@@ -1711,6 +1955,129 @@
                 ]
               },
               "uniques": []
+            },
+            "miembroOrganizacion": {
+              "checks": [
+                {
+                  "expression": "\"rol\" IN ('admin', 'miembro')",
+                  "name": "miembroOrganizacion_rol_check_83f642e4",
+                  "prefix": "miembroOrganizacion_rol_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organizacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "rol": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RolOrganizacion",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "miembroOrganizacion_organizacionId_idx_d7f54012"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "organizacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "miembroOrganizacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizacion"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "miembroOrganizacion_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "miembroOrganizacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organizacionId"
+                  ],
+                  "name": "miembroOrganizacion_organizacionId_idx_d7f54012",
+                  "prefix": "miembroOrganizacion_organizacionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "miembroOrganizacion_userId_idx_a489d58a",
+                  "prefix": "miembroOrganizacion_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organizacionId",
+                    "userId"
+                  ]
+                }
+              ]
             },
             "miembroProyecto": {
               "checks": [
@@ -2189,6 +2556,46 @@
                 }
               ]
             },
+            "organizacion": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "participante": {
               "columns": {
                 "createdAt": {
@@ -2333,6 +2740,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "organizacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "presupuestoCents": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2372,6 +2784,25 @@
                     "namespaceId": "public",
                     "tableName": "user"
                   }
+                },
+                {
+                  "index": {
+                    "name": "proyecto_organizacionId_idx_d7f54012"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "proyecto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizacion"
+                  }
                 }
               ],
               "indexes": [
@@ -2381,6 +2812,14 @@
                   ],
                   "name": "proyecto_createdById_idx_8bf640ed",
                   "prefix": "proyecto_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organizacionId"
+                  ],
+                  "name": "proyecto_organizacionId_idx_d7f54012",
+                  "prefix": "proyecto_organizacionId_idx",
                   "unique": false
                 }
               ],
@@ -2655,6 +3094,13 @@
                 "todo"
               ]
             },
+            "RolOrganizacion": {
+              "kind": "valueSet",
+              "values": [
+                "admin",
+                "miembro"
+              ]
+            },
             "RolProyecto": {
               "kind": "valueSet",
               "values": [
@@ -2676,10 +3122,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0620e031c819513d44f9650afe15792053f9ae93dd8084ed60cf42cf16d78b3a"
+    "storageHash": "6f7057c1713fda3b9d8914ab2d26db14b59e16ee034e3f5e0bb7ebcaa74e1bb1"
   },
   "execution": {
-    "executionHash": "a569d3776f63cf2c552c1b8a56c8851ac57521873decdbcfd583a1d4980ee4ce",
+    "executionHash": "7cef2768852b5c2f504f6701b34256e6797d356d92c42a561bfbb81b401d81e8",
     "mutations": {
       "defaults": [
         {
@@ -2723,6 +3169,21 @@
           },
           "ref": {
             "entry": "movimiento",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "organizacion",
             "field": "updatedAt",
             "namespace": "public"
           }

@@ -66,7 +66,10 @@ function proyectoNavItems(proyecto: AppShellProyecto, rol?: Rol): NavItem[] {
   return items;
 }
 
-const ADMIN_NAV: NavItem[] = [{ label: "Usuarios", href: "/admin/usuarios" }];
+const ADMIN_NAV: NavItem[] = [
+  { label: "Organizaciones", href: "/admin/organizaciones" },
+  { label: "Usuarios", href: "/admin/usuarios" },
+];
 
 function currentTab(pathname: string, items: NavItem[]): string | false {
   const matches = items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));

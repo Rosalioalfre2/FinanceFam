@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { Aviso } from "@/src/lib/avisos";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_BYTES = 18 * 1024 * 1024; // 18MB, leave headroom under the 20MB server action body cap
@@ -15,10 +16,10 @@ export type UploadModulo = string;
 export async function saveUploadedFile(file: File | null, modulo: UploadModulo): Promise<string | null> {
   if (!file || file.size === 0) return null;
   if (!ALLOWED_TYPES.has(file.type)) {
-    throw new Error(`Tipo de archivo no permitido: ${file.type || "desconocido"}`);
+    throw new Aviso(`Tipo de archivo no permitido: ${file.type || "desconocido"}`);
   }
   if (file.size > MAX_BYTES) {
-    throw new Error("La foto no puede pesar mas de 8MB");
+    throw new Aviso("La foto no puede pesar más de 8MB");
   }
 
   const dir = join(process.cwd(), "public", "uploads", modulo);

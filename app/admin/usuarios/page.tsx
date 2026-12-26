@@ -21,6 +21,7 @@ import { listUsers } from "@/src/lib/queries/users";
 import { createUserAction } from "@/src/lib/actions/users";
 import LinkIconButton from "@/src/components/LinkIconButton";
 import EmptyState from "@/src/components/EmptyState";
+import AccionForm from "@/src/components/AccionForm";
 
 export default async function UsuariosPage() {
   const users = await listUsers();
@@ -42,7 +43,7 @@ export default async function UsuariosPage() {
             <Typography variant="h6" sx={{ mb: 2 }}>
               Nueva cuenta
             </Typography>
-            <form action={createUserAction}>
+            <AccionForm action={createUserAction} ok="Cuenta creada">
               <Stack spacing={2}>
                 <TextField label="Nombre" name="name" required fullWidth />
                 <TextField label="Usuario" name="username" required fullWidth />
@@ -67,7 +68,7 @@ export default async function UsuariosPage() {
                   Crear cuenta
                 </Button>
               </Stack>
-            </form>
+            </AccionForm>
           </Paper>
         </Grid>
 

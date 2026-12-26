@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "@/src/prisma/db";
+import { Aviso } from "@/src/lib/avisos";
 
 export { hashPassword, verifyPassword } from "@/src/lib/password";
 
@@ -81,12 +82,12 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) throw new Error("No autenticado");
+  if (!user) throw new Aviso("No autenticado");
   return user;
 }
 
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (!user.isAdmin) throw new Error("No tienes acceso de administrador");
+  if (!user.isAdmin) throw new Aviso("No tienes acceso de administrador");
   return user;
 }

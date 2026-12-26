@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/src/prisma/db";
 import { requireAdmin, hashPassword } from "@/src/lib/auth";
+import { accion } from "@/src/lib/avisos";
 
-export async function createUserAction(formData: FormData) {
+export const createUserAction = accion(async (formData) => {
   await requireAdmin();
 
   await db.orm.public.User.create({
@@ -17,9 +18,9 @@ export async function createUserAction(formData: FormData) {
 
   revalidatePath("/admin/usuarios");
   redirect("/admin/usuarios");
-}
+});
 
-export async function updateUserAction(formData: FormData) {
+export const updateUserAction = accion(async (formData) => {
   await requireAdmin();
 
   const id = Number(formData.get("id"));
@@ -33,9 +34,9 @@ export async function updateUserAction(formData: FormData) {
 
   revalidatePath("/admin/usuarios");
   redirect("/admin/usuarios");
-}
+});
 
-export async function changePasswordAction(formData: FormData) {
+export const changePasswordAction = accion(async (formData) => {
   await requireAdmin();
 
   const id = Number(formData.get("id"));
@@ -47,4 +48,4 @@ export async function changePasswordAction(formData: FormData) {
 
   revalidatePath("/admin/usuarios");
   redirect(`/admin/usuarios/${id}?passwordChanged=1`);
-}
+});

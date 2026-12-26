@@ -9,6 +9,7 @@ import Paper from "@mui/material/Paper";
 import Alert from "@mui/material/Alert";
 import DeleteForeverRoundedIcon from "@mui/icons-material/DeleteForeverRounded";
 import { eliminarProyectoAction } from "@/src/lib/actions/proyectos";
+import AccionForm from "@/src/components/AccionForm";
 
 export default function ProyectoDeleteZone({
   proyectoId,
@@ -38,7 +39,7 @@ export default function ProyectoDeleteZone({
           Esta acción no se puede deshacer.
         </Alert>
 
-        <form action={eliminarProyectoAction}>
+        <AccionForm action={eliminarProyectoAction} ok="Proyecto eliminado">
           <Stack spacing={2}>
             <input type="hidden" name="proyectoId" value={proyectoId} />
             <TextField
@@ -62,7 +63,7 @@ export default function ProyectoDeleteZone({
               Eliminar proyecto permanentemente
             </Button>
           </Stack>
-        </form>
+        </AccionForm>
       </Stack>
     </Paper>
   );
