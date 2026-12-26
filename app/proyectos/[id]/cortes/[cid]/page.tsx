@@ -22,7 +22,9 @@ import {
 } from "@/src/lib/queries/proyectos";
 import { agregarPendientesACorteAction, revertirCorteAction } from "@/src/lib/actions/proyectos";
 import { formatDateOnly } from "@/src/lib/date";
+import { rutaPublicaCorte } from "@/src/lib/enlacePublico";
 import ConfirmForm from "@/src/components/ConfirmForm";
+import CopiarEnlaceButton from "@/src/components/CopiarEnlaceButton";
 import CorteDesactivado from "@/src/components/CorteDesactivado";
 import CorteMovimientosList from "@/src/components/CorteMovimientosList";
 import CortePendientesCheckboxes from "@/src/components/CortePendientesCheckboxes";
@@ -112,23 +114,26 @@ export default async function CorteDetalleProyectoPage({
         </Box>
 
         {puedeEditar && (
-          <ConfirmForm
-            action={revertirCorteAction}
-            ok="Corte revertido"
-            confirmMessage="¿Revertir este corte? Los movimientos volverán a quedar pendientes (sin corte) y este corte se eliminará."
-          >
-            <input type="hidden" name="proyectoId" value={proyectoId} />
-            <input type="hidden" name="id" value={corte.id} />
-            <Button
-              type="submit"
-              color="error"
-              variant="outlined"
-              startIcon={<UndoRoundedIcon />}
-              sx={{ width: { xs: "100%", sm: "auto" } }}
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+            <CopiarEnlaceButton path={rutaPublicaCorte(corte.id)} />
+            <ConfirmForm
+              action={revertirCorteAction}
+              ok="Corte revertido"
+              confirmMessage="¿Revertir este corte? Los movimientos volverán a quedar pendientes (sin corte) y este corte se eliminará."
             >
-              Revertir corte
-            </Button>
-          </ConfirmForm>
+              <input type="hidden" name="proyectoId" value={proyectoId} />
+              <input type="hidden" name="id" value={corte.id} />
+              <Button
+                type="submit"
+                color="error"
+                variant="outlined"
+                startIcon={<UndoRoundedIcon />}
+                sx={{ width: { xs: "100%", sm: "auto" } }}
+              >
+                Revertir corte
+              </Button>
+            </ConfirmForm>
+          </Stack>
         )}
       </Stack>
 
