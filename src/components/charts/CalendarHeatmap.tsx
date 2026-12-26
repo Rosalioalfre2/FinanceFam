@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/src/lib/date";
 import { formatCents } from "@/src/lib/money";
 
 type Cell = { date: string; value: number } | null;
@@ -106,7 +107,7 @@ export default function CalendarHeatmap({
                   key={di}
                   className="ff-heatmap-cell"
                   data-level={levelOf(cell.value, max)}
-                  title={`${cell.date}: ${formatCents(cell.value)}`}
+                  title={`${formatDateOnly(cell.date)}: ${formatCents(cell.value)}`}
                 />
               ) : (
                 <div key={di} className="ff-heatmap-cell" data-empty="true" />
