@@ -6,3 +6,8 @@ node_modules
 !.env.example
 npm-debug.log*
 *.tsbuildinfo
+public/uploads
+.claude
+.agents
+*.sql
+!scripts/**/*.sql

@@ -175,6 +175,17 @@ async function datosMovimiento(proyectoId: number, formData: FormData, dividir: 
     if (!p || p.proyectoId !== proyectoId) throw new Aviso("Participante invalido");
   }
 
+  // obligatorios (solo si el proyecto tiene de donde elegir); descripcion, comentario y foto son opcionales
+  if (!categoriaId && (await db.orm.public.Categoria.first({ proyectoId }))) throw new Aviso("Elige una categoria");
+  if (categoriaId && !subcategoriaId && (await db.orm.public.Subcategoria.first({ categoriaId }))) {
+    throw new Aviso("Elige una subcategoria");
+  }
+  if (!participanteId || (dividir && tipo === "gasto" && divisionIds.length === 0)) {
+    if (await db.orm.public.Participante.first({ proyectoId })) {
+      throw new Aviso(participanteId ? "Elige entre quienes se divide el gasto" : "Elige quien pago o aporta");
+    }
+  }
+
   const montoCents = inputToCents(formData.get("monto"));
   if (montoCents <= 0) throw new Aviso("El monto debe ser mayor a cero");
 

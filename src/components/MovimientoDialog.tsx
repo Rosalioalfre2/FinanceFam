@@ -2,9 +2,11 @@
 
 import { Controller, useForm, useWatch } from "react-hook-form";
 import dayjs from "dayjs";
+import { toast } from "react-toastify";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
+import FormHelperText from "@mui/material/FormHelperText";
 import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
@@ -91,26 +93,33 @@ export default function MovimientoDialog({
   const esIngreso = tipo === "ingreso";
   const color = esIngreso ? "success.main" : "error.main";
 
-  const onSubmit = handleSubmit((_, e) =>
-    ejecutar(initial ? actualizarMovimientoAction : crearMovimientoAction, new FormData(e!.target), {
-      ok: initial ? "Movimiento actualizado" : "Movimiento registrado",
-      error: "No se pudo guardar el movimiento. Revisa los datos (y el tamaño de la foto).",
-      alTerminar: onClose,
-    }),
+  const onSubmit = handleSubmit(
+    (_, e) =>
+      ejecutar(initial ? actualizarMovimientoAction : crearMovimientoAction, new FormData(e!.target), {
+        ok: initial ? "Movimiento actualizado" : "Movimiento registrado",
+        error: "No se pudo guardar el movimiento. Recarga la página e inténtalo de nuevo (revisa el tamaño de la foto).",
+        alTerminar: onClose,
+      }),
+    () => toast.error("Completa los campos obligatorios marcados con *"),
   );
 
   const selector = (
     name: "categoriaId" | "subcategoriaId" | "participanteId",
     label: string,
-    vacio: string,
+    requerido: string,
     opciones: { id: number; nombre: string; emoji: string | null }[],
   ) => (
     <Controller
       name={name}
       control={control}
+      // sin opciones no se exige: no habria nada que elegir
+      rules={{ validate: (v) => opciones.length === 0 || v !== "" || requerido }}
       render={({ field }) => (
         <TextField
           {...field}
+          required={opciones.length > 0}
+          error={Boolean(errors[name])}
+          helperText={errors[name]?.message}
           select
           fullWidth
           label={label}
@@ -119,7 +128,7 @@ export default function MovimientoDialog({
             if (name === "categoriaId") setValue("subcategoriaId", "");
           }}
         >
-          <MenuItem value="">{vacio}</MenuItem>
+          {opciones.length === 0 && <MenuItem value="">Sin opciones</MenuItem>}
           {opciones.map((o) => (
             <MenuItem key={o.id} value={String(o.id)}>
               {o.emoji ?? "🏷️"} {o.nombre}
@@ -209,25 +218,32 @@ export default function MovimientoDialog({
               )}
             />
             <TextField {...register("descripcion")} label="Descripción" fullWidth />
-            {selector("categoriaId", "Categoría", "Sin categoría", categorias)}
-            {subcategorias.length > 0 && selector("subcategoriaId", "Subcategoría", "Sin subcategoría", subcategorias)}
+            {selector("categoriaId", "Categoría", "Elige una categoría", categorias)}
+            {subcategorias.length > 0 && selector("subcategoriaId", "Subcategoría", "Elige una subcategoría", subcategorias)}
           </Stack>
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Stack spacing={2}>
             {participantes.length > 0 &&
-              selector("participanteId", esIngreso ? "¿Quién aporta?" : "¿Quién pagó?", "Sin especificar", participantes)}
+              selector("participanteId", esIngreso ? "¿Quién aporta?" : "¿Quién pagó?", esIngreso ? "Elige quién aporta" : "Elige quién pagó", participantes)}
 
             {dividirGastos && !esIngreso && participantes.length > 0 && (
+              <Controller
+                name="divisionIds"
+                control={control}
+                rules={{ validate: (v) => esIngreso || v.length > 0 || "Elige al menos una persona" }}
+                render={() => (
               <Box>
                 <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.5 }}>
-                  <Typography variant="subtitle2">Dividir gasto entre</Typography>
+                  <Typography variant="subtitle2" color={errors.divisionIds ? "error" : undefined}>
+                    Dividir gasto entre *
+                  </Typography>
                   <Box>
-                    <Button size="small" onClick={() => setValue("divisionIds", participantes.map((p) => p.id))}>
+                    <Button size="small" onClick={() => setValue("divisionIds", participantes.map((p) => p.id), { shouldValidate: true })}>
                       Todos
                     </Button>
-                    <Button size="small" color="inherit" onClick={() => setValue("divisionIds", [])}>
+                    <Button size="small" color="inherit" onClick={() => setValue("divisionIds", [], { shouldValidate: true })}>
                       Ninguno
                     </Button>
                   </Box>
@@ -243,7 +259,9 @@ export default function MovimientoDialog({
                         variant={activo ? "filled" : "outlined"}
                         aria-pressed={activo}
                         onClick={() =>
-                          setValue("divisionIds", activo ? divisionIds.filter((x) => x !== p.id) : [...divisionIds, p.id])
+                          setValue("divisionIds", activo ? divisionIds.filter((x) => x !== p.id) : [...divisionIds, p.id], {
+                            shouldValidate: true,
+                          })
                         }
                       />
                     );
@@ -252,7 +270,10 @@ export default function MovimientoDialog({
                 {divisionIds.map((id) => (
                   <input key={id} type="hidden" name="divisionIds" value={id} />
                 ))}
+                {errors.divisionIds && <FormHelperText error>{errors.divisionIds.message}</FormHelperText>}
               </Box>
+                )}
+              />
             )}
 
             <TextField {...register("comentario")} label="Comentario" multiline rows={3} fullWidth />

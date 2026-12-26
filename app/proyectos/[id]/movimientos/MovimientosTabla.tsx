@@ -58,6 +58,14 @@ export default function MovimientosTabla({
       sx={{ fontWeight: 700 }}
     />
   );
+  // solo los gastos se dividen; mismo dato que usa la liquidacion
+  const pagan = (m: MovimientoFila) =>
+    m.tipo === "gasto"
+      ? form.participantes
+          .filter((p) => m.divisionIds.includes(p.id))
+          .map((p) => p.nombre)
+          .join(", ")
+      : "";
   const corteChip = (m: MovimientoFila) => {
     if (!m.corte) return null;
     const props = {
@@ -90,6 +98,18 @@ export default function MovimientosTabla({
     },
     { field: "categoriaLabel", headerName: "Categoría", flex: 1, minWidth: 160 },
     { field: "participanteLabel", headerName: "Quién", flex: 1, minWidth: 130 },
+    ...(form.dividirGastos
+      ? [
+          {
+            field: "pagan",
+            headerName: "Pagan",
+            flex: 1.5,
+            minWidth: 180,
+            valueGetter: (_: unknown, row: MovimientoFila) => pagan(row) || "—",
+            renderCell: ({ value }: { value?: string }) => <span title={value}>{value}</span>,
+          } satisfies GridColDef<MovimientoFila>,
+        ]
+      : []),
     {
       field: "montoCents",
       headerName: "Monto",
@@ -182,14 +202,8 @@ export default function MovimientosTabla({
               <Typography variant="body2">{formatDateOnly(sel.fecha)}</Typography>
               <Typography variant="body2">{sel.categoriaLabel}</Typography>
               {sel.participanteLabel && <Typography variant="body2">{sel.participanteLabel}</Typography>}
-              {form.dividirGastos && sel.tipo === "gasto" && sel.divisionIds.length > 0 && (
-                <Typography variant="body2">
-                  Dividido entre{" "}
-                  {form.participantes
-                    .filter((p) => sel.divisionIds.includes(p.id))
-                    .map((p) => p.nombre)
-                    .join(", ")}
-                </Typography>
+              {form.dividirGastos && pagan(sel) && (
+                <Typography variant="body2">Dividido entre {pagan(sel)}</Typography>
               )}
               {sel.comentario && <Typography variant="body2">{sel.comentario}</Typography>}
               <Box>{corteChip(sel)}</Box>

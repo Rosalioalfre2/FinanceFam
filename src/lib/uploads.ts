@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, extname } from "node:path";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { Aviso } from "@/src/lib/avisos";
@@ -26,7 +26,7 @@ export async function saveUploadedFile(file: File | null, modulo: UploadModulo):
   await mkdir(dir, { recursive: true });
 
   const originalBytes = Buffer.from(await file.arrayBuffer());
-  const { bytes, ext } = await compressImage(originalBytes, file.type, file.name);
+  const { bytes, ext } = await compressImage(originalBytes, file.type);
   const filename = `${randomUUID()}${ext}`;
   await writeFile(join(dir, filename), bytes);
 
@@ -39,10 +39,9 @@ export async function saveUploadedFile(file: File | null, modulo: UploadModulo):
 async function compressImage(
   bytes: Buffer,
   mimeType: string,
-  originalName: string,
 ): Promise<{ bytes: Buffer; ext: string }> {
   if (mimeType === "image/gif") {
-    return { bytes, ext: extname(originalName) || ".gif" };
+    return { bytes, ext: ".gif" };
   }
 
   const image = sharp(bytes).rotate().resize({
