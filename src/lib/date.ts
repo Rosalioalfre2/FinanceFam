@@ -9,7 +9,7 @@ export function parseDateOnly(value: FormDataEntryValue | null): Date {
 
 // fechas de solo-dia se guardan como medianoche UTC; formatear en timeZone
 // local corre el dia hacia atras en timezones negativos (ej. es-CR, UTC-6).
-// toISOString siempre es UTC. Salida: yyyy/mm/dd
+// toISOString siempre es UTC. Salida: dd/mm/yyyy
 export function formatDateOnly(value: Date | string): string {
-  return new Date(value).toISOString().slice(0, 10).replaceAll("-", "/");
+  return new Date(value).toISOString().slice(0, 10).split("-").reverse().join("/");
 }

@@ -26,7 +26,7 @@ export default function DateField({
         label={label}
         value={value}
         onChange={setValue}
-        format="YYYY/MM/DD"
+        format="DD/MM/YYYY"
         slotProps={{ textField: { size, required, fullWidth: true }, field: { clearable: !required } }}
       />
       <input type="hidden" name={name} value={value?.isValid() ? value.format("YYYY-MM-DD") : ""} />

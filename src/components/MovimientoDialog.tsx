@@ -201,7 +201,7 @@ export default function MovimientoDialog({
                 <>
                   <DatePicker
                     label="Fecha"
-                    format="YYYY/MM/DD"
+                    format="DD/MM/YYYY"
                     value={field.value}
                     onChange={field.onChange}
                     slotProps={{
