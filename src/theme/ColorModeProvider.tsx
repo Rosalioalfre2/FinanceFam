@@ -4,6 +4,11 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { PaletteMode } from "@mui/material/styles";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { esES } from "@mui/x-date-pickers/locales";
+import { ToastContainer } from "react-toastify";
+import "dayjs/locale/es";
 import { buildTheme } from "./theme";
 
 const ColorModeContext = createContext<{ mode: PaletteMode; toggle: () => void }>({
@@ -55,7 +60,14 @@ export default function ColorModeProvider({
     <ColorModeContext.Provider value={value}>
       <ThemeProvider theme={theme}>
         <CssBaseline key={mode} enableColorScheme />
-        {children}
+        <LocalizationProvider
+          dateAdapter={AdapterDayjs}
+          adapterLocale="es"
+          localeText={esES.components.MuiLocalizationProvider.defaultProps.localeText}
+        >
+          {children}
+        </LocalizationProvider>
+        <ToastContainer position="bottom-right" theme={mode} autoClose={3500} />
       </ThemeProvider>
     </ColorModeContext.Provider>
   );

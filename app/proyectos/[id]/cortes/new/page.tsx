@@ -20,6 +20,7 @@ import { formatDateOnly } from "@/src/lib/date";
 import { dateKey } from "@/src/lib/period";
 import AmountText from "@/src/components/AmountText";
 import CorteDesactivado from "@/src/components/CorteDesactivado";
+import DateField from "@/src/components/DateField";
 import EmptyState from "@/src/components/EmptyState";
 import LinkButton from "@/src/components/LinkButton";
 import StatCard from "@/src/components/StatCard";
@@ -109,24 +110,8 @@ export default async function NuevoCorteProyectoPage({
               fullWidth
             />
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <TextField
-                label="Desde"
-                name="startDate"
-                type="date"
-                defaultValue={startDate || defaultStart}
-                required
-                fullWidth
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
-              <TextField
-                label="Hasta"
-                name="endDate"
-                type="date"
-                defaultValue={endDate || defaultEnd}
-                required
-                fullWidth
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
+              <DateField label="Desde" name="startDate" defaultValue={startDate || defaultStart} required />
+              <DateField label="Hasta" name="endDate" defaultValue={endDate || defaultEnd} required />
             </Stack>
             <Box>
               <Button type="submit" variant="contained" startIcon={<PreviewRoundedIcon />}>

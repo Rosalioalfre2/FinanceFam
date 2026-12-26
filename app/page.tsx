@@ -227,7 +227,7 @@ export default async function Home() {
                       </LinkButton>
                       {puedeEditar && (
                         <LinkButton
-                          href={`/proyectos/${proyecto.id}/movimientos/new?tipo=gasto`}
+                          href={`/proyectos/${proyecto.id}/movimientos?nuevo=gasto`}
                           variant="outlined"
                           size="small"
                           color="error"

@@ -1,4 +1,9 @@
-// use prisma-next
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
 
 enum RolProyecto {
   @@type("pg/text@1")
@@ -29,12 +34,14 @@ model User {
   name         String
   isAdmin      Boolean  @default(false)
   active       Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    temporal.updatedAt()
+  createdAt    TimestamptzJsDate @default(now())
+  updatedAt    TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   proyectosCreados    Proyecto[]
   membresias          MiembroProyecto[]
   cortesProyecto      Corte[]
+
+  @@map("user")
 }
 
 // ── Proyectos (modelo generico, reemplaza Tacuba/Casa) ──
@@ -49,8 +56,8 @@ model Proyecto {
   dividirGastos    Boolean  @default(false)
   createdById      Int
   createdBy        User     @relation(fields: [createdById], references: [id])
-  createdAt        DateTime @default(now())
-  updatedAt        temporal.updatedAt()
+  createdAt        TimestamptzJsDate @default(now())
+  updatedAt        TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   miembros      MiembroProyecto[]
   categorias    Categoria[]
@@ -60,6 +67,8 @@ model Proyecto {
   reportSettings ReportSettings[]
 
   @@index([createdById])
+
+  @@map("proyecto")
 }
 
 model MiembroProyecto {
@@ -69,10 +78,12 @@ model MiembroProyecto {
   userId     Int
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   rol        RolProyecto
-  createdAt  DateTime    @default(now())
+  createdAt  TimestamptzJsDate    @default(now())
 
   @@unique([proyectoId, userId])
   @@index([userId])
+
+  @@map("miembroProyecto")
 }
 
 model Participante {
@@ -81,13 +92,15 @@ model Participante {
   proyecto   Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
   nombre     String
   emoji      String   @default("👤")
-  createdAt  DateTime @default(now())
-  updatedAt  temporal.updatedAt()
+  createdAt  TimestamptzJsDate @default(now())
+  updatedAt  TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   movimientos     Movimiento[]
   participaciones MovimientoParticipante[]
 
   @@unique([proyectoId, nombre])
+
+  @@map("participante")
 }
 
 model Corte {
@@ -95,18 +108,20 @@ model Corte {
   proyectoId  Int
   proyecto    Proyecto  @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
   nombre      String?
-  startDate   DateTime
-  endDate     DateTime
-  closedAt    DateTime?
+  startDate   TimestamptzJsDate
+  endDate     TimestamptzJsDate
+  closedAt    TimestamptzJsDate?
   createdById Int
   createdBy   User      @relation(fields: [createdById], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   temporal.updatedAt()
+  createdAt   TimestamptzJsDate  @default(now())
+  updatedAt   TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   movimientos Movimiento[]
 
   @@index([proyectoId])
   @@index([startDate, endDate])
+
+  @@map("corte")
 }
 
 model Movimiento {
@@ -115,7 +130,7 @@ model Movimiento {
   proyecto       Proyecto       @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
   tipo           TipoMovimiento
   montoCents     Int
-  fecha          DateTime
+  fecha          TimestamptzJsDate
   descripcion    String?
   comentario     String?
   fotoUrl        String?
@@ -127,8 +142,8 @@ model Movimiento {
   participante   Participante?  @relation(fields: [participanteId], references: [id])
   corteId        Int?
   corte          Corte?         @relation(fields: [corteId], references: [id])
-  createdAt      DateTime       @default(now())
-  updatedAt      temporal.updatedAt()
+  createdAt      TimestamptzJsDate       @default(now())
+  updatedAt      TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   divisiones MovimientoParticipante[]
 
@@ -136,6 +151,8 @@ model Movimiento {
   @@index([categoriaId])
   @@index([participanteId])
   @@index([corteId])
+
+  @@map("movimiento")
 }
 
 model MovimientoParticipante {
@@ -144,10 +161,12 @@ model MovimientoParticipante {
   movimiento     Movimiento   @relation(fields: [movimientoId], references: [id], onDelete: Cascade)
   participanteId Int
   participante   Participante @relation(fields: [participanteId], references: [id])
-  createdAt      DateTime     @default(now())
+  createdAt      TimestamptzJsDate     @default(now())
 
   @@unique([movimientoId, participanteId])
   @@index([participanteId])
+
+  @@map("movimientoParticipante")
 }
 
 // ── Catalogo (compartido, escalable a futuras apps) ──
@@ -159,13 +178,15 @@ model Categoria {
   presupuestoCents Int?
   nombre    String
   emoji     String
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt TimestamptzJsDate @default(now())
+  updatedAt TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   subcategorias Subcategoria[]
   movimientos   Movimiento[]
 
   @@unique([proyectoId, nombre])
+
+  @@map("categoria")
 }
 
 model Subcategoria {
@@ -174,13 +195,15 @@ model Subcategoria {
   categoria   Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
   nombre      String
   emoji       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   temporal.updatedAt()
+  createdAt   TimestamptzJsDate  @default(now())
+  updatedAt   TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   movimientos  Movimiento[]
 
   @@unique([categoriaId, nombre])
   @@index([categoriaId])
+
+  @@map("subcategoria")
 }
 
 // ── Reportes ────────────────────────────────────────
@@ -190,6 +213,8 @@ model ReportSettings {
   proyectoId Int          @unique
   proyecto   Proyecto     @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
   periodo   PeriodoPreset @default(mes_actual)
-  createdAt DateTime      @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt TimestamptzJsDate      @default(now())
+  updatedAt TimestamptzJsDate @onCreate(now()) @onUpdate(now())
+
+  @@map("reportSettings")
 }

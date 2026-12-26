@@ -30,11 +30,11 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4ec5f5cc9d307c8da4582bf1c732b03c5bcb2196a506534e7aab5b4848cf8049'>;
+  StorageHashBase<'ff038646b2b053d9f7e4de47b609c393268558088b9ceefd8b2d0c64d6e44460'>;
 export type ExecutionHash =
-  ExecutionHashBase<'1ce75f92780a9a85cf9920cbfef7875d2752abf5bd56ae71ff7b4df948b9df52'>;
+  ExecutionHashBase<'0c4f5dccb1403113df6b6621c4c56afe9e4f02b5f87ac1444584ff32e841d7ff'>;
 export type ProfileHash =
-  ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
+  ProfileHashBase<'fecd93256c61370ee1f76583ffac0876890b6efb0fc1fe029ff49aa09b8a329f'>;
 
 export type CodecTypes = PgTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -2096,23 +2096,9 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly postgres: {
-      readonly distinctOn: true;
-      readonly jsonAgg: true;
-      readonly lateral: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly returning: true;
-    };
-    readonly sql: {
-      readonly defaultInInsert: true;
-      readonly enums: true;
-      readonly lateral: true;
-      readonly returning: true;
-      readonly scalarList: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    'db.defaultInInsert' | 'db.distinctOn' | 'db.lateral' | 'db.returning' | 'db.scalarList'
+  )[];
   readonly extensions: {};
   readonly execution: {
     readonly executionHash: ExecutionHash;
@@ -2120,90 +2106,90 @@ type ContractBase = Omit<
       readonly defaults: readonly [
         {
           readonly ref: {
+            readonly entry: 'categoria';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'categoria';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'compraCasa';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'compraCasa';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'corteCasa';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'corteCasa';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'gastoTacuba';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'gastoTacuba';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'ingreso';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'ingreso';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'participanteCasa';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'participanteCasa';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'persona';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'persona';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'reportSettings';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'reportSettings';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'subcategoria';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'subcategoria';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
         },
         {
           readonly ref: {
+            readonly entry: 'user';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
-            readonly table: 'user';
-            readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };

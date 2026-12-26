@@ -10,19 +10,18 @@ import Avatar from "@mui/material/Avatar";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
-import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import PersonRemoveRoundedIcon from "@mui/icons-material/PersonRemoveRounded";
 import ExitToAppRoundedIcon from "@mui/icons-material/ExitToAppRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import { requireProyecto, type Rol } from "@/src/lib/proyectos";
 import { listMiembros } from "@/src/lib/queries/proyectos";
 import {
-  agregarMiembroAction,
   cambiarRolMiembroAction,
   quitarMiembroAction,
 } from "@/src/lib/actions/proyectos";
 import ConfirmForm from "@/src/components/ConfirmForm";
 import EmptyState from "@/src/components/EmptyState";
+import AgregarMiembro from "./AgregarMiembro";
 
 const ROL_LABEL: Record<Rol, string> = {
   dueno: "Dueño",
@@ -49,8 +48,9 @@ export default async function ProyectoMiembrosPage({
 
   return (
     <Stack spacing={3}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ justifyContent: "space-between" }}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>
+        <Typography variant="h5">
           Miembros del proyecto
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -58,51 +58,15 @@ export default async function ProyectoMiembrosPage({
           <strong>Solo lectura</strong> puede consultar sin modificar.
         </Typography>
       </Box>
+        {esDueno && (
+          <Box sx={{ flexShrink: 0 }}>
+            <AgregarMiembro proyectoId={proyecto.id} />
+          </Box>
+        )}
+      </Stack>
 
       <Grid container spacing={3} sx={{ alignItems: "flex-start" }}>
-        {esDueno && (
-          <Grid size={{ xs: 12, md: 5 }}>
-            <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 } }}>
-              <Typography variant="h6" sx={{ mb: 0.5 }}>
-                Agregar miembro
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Invita a otra cuenta existente escribiendo su nombre de usuario.
-              </Typography>
-
-              <form action={agregarMiembroAction}>
-                <Stack spacing={2}>
-                  <input type="hidden" name="proyectoId" value={proyecto.id} />
-                  <TextField
-                    label="Usuario"
-                    name="username"
-                    placeholder="Ej. mama"
-                    required
-                    fullWidth
-                    helperText="Debe coincidir con el nombre de usuario de una cuenta activa."
-                  />
-                  <TextField
-                    select
-                    label="Rol"
-                    name="rol"
-                    defaultValue="editor"
-                    fullWidth
-                    slotProps={{ select: { native: true } }}
-                  >
-                    <option value="lector">Solo lectura</option>
-                    <option value="editor">Editor</option>
-                    <option value="dueno">Dueño</option>
-                  </TextField>
-                  <Button type="submit" variant="contained" size="large" startIcon={<PersonAddRoundedIcon />} fullWidth>
-                    Agregar miembro
-                  </Button>
-                </Stack>
-              </form>
-            </Paper>
-          </Grid>
-        )}
-
-        <Grid size={{ xs: 12, md: esDueno ? 7 : 12 }}>
+        <Grid size={12}>
           <Stack spacing={3}>
             <Paper variant="outlined" sx={{ overflow: "hidden" }}>
               <Stack
@@ -151,12 +115,12 @@ export default async function ProyectoMiembrosPage({
                                   fontSize: "0.95rem",
                                 }}
                               >
-                                {m.user.name.slice(0, 1).toUpperCase()}
+                                {m.user!.name.slice(0, 1).toUpperCase()}
                               </Avatar>
                               <Box sx={{ minWidth: 0 }}>
                                 <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", flexWrap: "wrap" }}>
                                   <Typography variant="subtitle2" sx={{ fontWeight: 700 }} noWrap>
-                                    {m.user.name}
+                                    {m.user!.name}
                                   </Typography>
                                   {esYo && <Chip label="Tú" size="small" variant="outlined" sx={{ height: 20 }} />}
                                   {!esDueno && (
@@ -170,7 +134,7 @@ export default async function ProyectoMiembrosPage({
                                   )}
                                 </Stack>
                                 <Typography variant="caption" color="text.secondary">
-                                  @{m.user.username}
+                                  @{m.user!.username}
                                 </Typography>
                               </Box>
                             </Stack>
@@ -210,7 +174,7 @@ export default async function ProyectoMiembrosPage({
                                     confirmMessage={
                                       esYo
                                         ? "¿Salir de este proyecto? Perderás acceso hasta que otro dueño te vuelva a invitar."
-                                        : `¿Quitar a ${m.user.name} de este proyecto?`
+                                        : `¿Quitar a ${m.user!.name} de este proyecto?`
                                     }
                                   >
                                     <input type="hidden" name="proyectoId" value={proyecto.id} />

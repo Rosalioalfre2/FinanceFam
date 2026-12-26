@@ -20,13 +20,14 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import ContentCutRoundedIcon from "@mui/icons-material/ContentCutRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { requireProyecto } from "@/src/lib/proyectos";
-import { getResumen, listCortes, listMovimientos, sumar } from "@/src/lib/queries/proyectos";
+import { getResumen, listCategorias, listCortes, listParticipantes, listMontos, listMovimientos, sumar } from "@/src/lib/queries/proyectos";
 import { formatCents } from "@/src/lib/money";
 import { formatDateOnly } from "@/src/lib/date";
 import StatCard from "@/src/components/StatCard";
 import AmountText from "@/src/components/AmountText";
 import EmptyState from "@/src/components/EmptyState";
 import LinkButton from "@/src/components/LinkButton";
+import NuevoMovimientoButton from "@/src/components/NuevoMovimientoButton";
 
 function budgetColor(pct: number): "primary" | "warning" | "error" {
   if (pct >= 100) return "error";
@@ -43,12 +44,15 @@ export default async function ProyectoResumenPage({
   const { proyecto, puedeEditar } = await requireProyecto(Number(id));
   const base = `/proyectos/${proyecto.id}`;
 
-  const [resumen, ultimos, cortes, pendientes] = await Promise.all([
+  const [resumen, ultimos, cortes, pendientes, categorias, participantes] = await Promise.all([
     getResumen(proyecto.id, proyecto.presupuestoCents),
     listMovimientos(proyecto.id, {}, 8),
     proyecto.usaCortes ? listCortes(proyecto.id) : Promise.resolve([]),
-    proyecto.usaCortes ? listMovimientos(proyecto.id, { sinCorte: true }, 10000) : Promise.resolve([]),
+    proyecto.usaCortes ? listMontos(proyecto.id, { sinCorte: true }) : Promise.resolve([]),
+    listCategorias(proyecto.id),
+    listParticipantes(proyecto.id),
   ]);
+  const formProps = { proyectoId: proyecto.id, dividirGastos: proyecto.dividirGastos, categorias, participantes };
 
   const corteAbierto = cortes.find((c) => !c.closedAt) ?? null;
   const ultimoCorte = cortes[0] ?? null;
@@ -56,7 +60,7 @@ export default async function ProyectoResumenPage({
   const categoriasConMovimiento = resumen.porCategoria.filter((c) => c.totalCents > 0 || c.presupuestoCents != null);
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -92,27 +96,17 @@ export default async function ProyectoResumenPage({
 
         {puedeEditar && (
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ flexShrink: 0 }}>
-            <LinkButton
-              href={`${base}/movimientos/new?tipo=ingreso`}
-              variant="contained"
-              color="success"
-              startIcon={<AddRoundedIcon />}
-            >
+            <NuevoMovimientoButton {...formProps} tipo="ingreso" color="success" startIcon={<AddRoundedIcon />}>
               Registrar ingreso
-            </LinkButton>
-            <LinkButton
-              href={`${base}/movimientos/new?tipo=gasto`}
-              variant="contained"
-              color="error"
-              startIcon={<RemoveRoundedIcon />}
-            >
+            </NuevoMovimientoButton>
+            <NuevoMovimientoButton {...formProps} tipo="gasto" color="error" startIcon={<RemoveRoundedIcon />}>
               Registrar gasto
-            </LinkButton>
+            </NuevoMovimientoButton>
           </Stack>
         )}
       </Stack>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 4 }}>
           <StatCard
             label="Ingresos"
@@ -267,7 +261,7 @@ export default async function ProyectoResumenPage({
         </Paper>
       )}
 
-      <Grid container spacing={3} sx={{ alignItems: "flex-start" }}>
+      <Grid container spacing={2} sx={{ alignItems: "flex-start" }}>
         <Grid size={{ xs: 12, lg: 6 }}>
           <Paper variant="outlined" sx={{ overflow: "hidden" }}>
             <Stack
@@ -391,9 +385,9 @@ export default async function ProyectoResumenPage({
                 description="Registra tu primer ingreso o gasto para empezar a ver el resumen."
                 action={
                   puedeEditar ? (
-                    <LinkButton href={`${base}/movimientos/new?tipo=gasto`} variant="contained" size="small">
+                    <NuevoMovimientoButton {...formProps} tipo="gasto" size="small">
                       Registrar movimiento
-                    </LinkButton>
+                    </NuevoMovimientoButton>
                   ) : undefined
                 }
               />

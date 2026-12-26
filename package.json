@@ -8,29 +8,37 @@
     "build": "next build",
     "start": "next start -p 3010",
     "lint": "eslint",
-    "contract:emit": "prisma-next contract emit",
+    "contract:emit": "prisma contract emit",
     "seed": "node src/scripts/seed.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.3.0",
-    "@mui/material": "^9.3.0",
-    "@prisma/orm-postgres": "^0.17.0",
-    "dotenv": "^17.4.2",
-    "next": "16.3.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/x-data-grid": "^9.20.0",
+    "@mui/x-date-pickers": "^9.20.0",
+    "@prisma/orm-postgres": "^8.0.1",
+    "dayjs": "^1.11.23",
+    "dotenv": "^18.0.10",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-toastify": "^11.2.0",
+    "sharp": "^0.35.6",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
+    "@prisma/cli-engine": "^0.12.5",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.0",
-    "prisma-next": "^0.17.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "prisma": "^8.0.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "~6.0"
   }
 }

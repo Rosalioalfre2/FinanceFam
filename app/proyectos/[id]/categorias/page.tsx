@@ -29,15 +29,16 @@ export default async function CategoriasPage({
   const sinCategoriaCents = gastoPorId.get(null) ?? 0;
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ justifyContent: "space-between" }}>
       <Box>
         <Typography variant="h5">Categorías y presupuestos</Typography>
         <Typography variant="body2" color="text.secondary">
           Organiza tus gastos e ingresos y define un presupuesto opcional para controlar cuánto llevas gastado.
         </Typography>
       </Box>
-
-      {puedeEditar && <CategoriaCreateForm proyectoId={proyectoId} />}
+        {puedeEditar && <CategoriaCreateForm proyectoId={proyectoId} />}
+      </Stack>
 
       {categorias.length === 0 ? (
         <Paper variant="outlined">
@@ -46,7 +47,7 @@ export default async function CategoriasPage({
             title="Todavía no hay categorías"
             description={
               puedeEditar
-                ? "Crea tu primera categoría arriba (por ejemplo: Supermercado, Servicios o Salud) para ordenar tus movimientos."
+                ? "Crea tu primera categoría con el botón (por ejemplo: Supermercado, Servicios o Salud) para ordenar tus movimientos."
                 : "Aún no se han configurado categorías en este proyecto."
             }
           />
@@ -54,7 +55,7 @@ export default async function CategoriasPage({
       ) : (
         <Grid container spacing={2}>
           {categorias.map((c) => (
-            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={c.id}>
+            <Grid size={{ xs: 12, sm: 6, lg: 4, xl: 3 }} key={c.id}>
               <CategoriaCard
                 proyectoId={proyectoId}
                 puedeEditar={puedeEditar}

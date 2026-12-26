@@ -11,7 +11,7 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import { requireProyecto } from "@/src/lib/proyectos";
-import { listCortes, listMovimientos, sumar } from "@/src/lib/queries/proyectos";
+import { listCortes, listMontos, sumar } from "@/src/lib/queries/proyectos";
 import { formatDateOnly } from "@/src/lib/date";
 import AmountText from "@/src/components/AmountText";
 import CorteDesactivado from "@/src/components/CorteDesactivado";
@@ -33,7 +33,7 @@ export default async function CortesProyectoPage({
 
   const [cortes, movimientos] = await Promise.all([
     listCortes(proyectoId),
-    listMovimientos(proyectoId, {}, 100000),
+    listMontos(proyectoId),
   ]);
 
   const porCorte = new Map<number, { tipo: string; montoCents: number }[]>();
@@ -176,7 +176,7 @@ export default async function CortesProyectoPage({
                       sx={{ mt: "auto", pt: 0.5, justifyContent: "space-between", alignItems: "center" }}
                     >
                       <Typography variant="caption" color="text.secondary">
-                        {movs.length} {movs.length === 1 ? "movimiento" : "movimientos"} · por {corte.createdBy.name}
+                        {movs.length} {movs.length === 1 ? "movimiento" : "movimientos"} · por {corte.createdBy!.name}
                       </Typography>
                       <LinkButton
                         href={`/proyectos/${proyectoId}/cortes/${corte.id}`}

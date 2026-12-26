@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { PaletteMode } from "@mui/material/styles";
 import EmotionRegistry from "@/src/theme/EmotionRegistry";
 import ColorModeProvider from "@/src/theme/ColorModeProvider";
+import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

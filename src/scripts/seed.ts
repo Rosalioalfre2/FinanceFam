@@ -13,7 +13,7 @@ async function main() {
   for (const u of USERS) {
     const existing = await db.orm.public.User.first((f) => f.username.eq(u.username));
     if (existing) {
-      await db.orm.public.User.where({ id: existing.id }).update({ isAdmin: u.isAdmin });
+      await db.orm.public.User.where({ id: existing.id }).updateFirst({ isAdmin: u.isAdmin });
       console.log(`actualizado: ${u.username}`);
       continue;
     }

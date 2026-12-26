@@ -1,38 +1,24 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
 import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import FilterAltOffRoundedIcon from "@mui/icons-material/FilterAltOffRounded";
 import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
-import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
-import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
-import AmountText from "@/src/components/AmountText";
 import EmptyState from "@/src/components/EmptyState";
 import LinkButton from "@/src/components/LinkButton";
-import LinkChip from "@/src/components/LinkChip";
-import LinkIconButton from "@/src/components/LinkIconButton";
-import MovimientoDeleteButton from "@/src/components/MovimientoDeleteButton";
 import StatCard from "@/src/components/StatCard";
+import DateField from "@/src/components/DateField";
+import NuevoMovimientoButton from "@/src/components/NuevoMovimientoButton";
+import MovimientosTabla, { type MovimientoFila } from "./MovimientosTabla";
 import { formatDateOnly } from "@/src/lib/date";
 import { requireProyecto } from "@/src/lib/proyectos";
 import {
@@ -109,14 +95,43 @@ export default async function MovimientosPage({
   const corteById = new Map(cortes.map((c) => [c.id, c]));
   const basePath = `/proyectos/${proyectoId}/movimientos`;
 
+  const formProps = { proyectoId, dividirGastos: proyecto.dividirGastos, categorias, participantes };
+  const nuevoRaw = get("nuevo");
+  const nuevo = puedeEditar && (nuevoRaw === "ingreso" || nuevoRaw === "gasto") ? nuevoRaw : undefined;
+
   const corteLabel = (corteId: number) => {
     const c = corteById.get(corteId);
     if (!c) return `Corte #${corteId}`;
     return c.nombre?.trim() || `Corte ${formatDateOnly(c.startDate)}`;
   };
 
+  const filas: MovimientoFila[] = movimientos.map((m) => {
+    const tipoMov = m.tipo === "ingreso" ? "ingreso" : "gasto";
+    return {
+      id: m.id,
+      tipo: tipoMov,
+      montoCents: m.montoCents,
+      fecha: new Date(m.fecha).toISOString().slice(0, 10),
+      categoriaId: m.categoriaId,
+      subcategoriaId: m.subcategoriaId,
+      participanteId: m.participanteId,
+      descripcion: m.descripcion,
+      comentario: m.comentario,
+      fotoUrl: m.fotoUrl,
+      divisionIds: m.divisiones.map((d) => d.participanteId),
+      titulo: m.descripcion || m.categoria?.nombre || (tipoMov === "ingreso" ? "Ingreso" : "Gasto"),
+      categoriaLabel: m.categoria
+        ? `${m.categoria.emoji} ${m.categoria.nombre}${m.subcategoria ? ` / ${m.subcategoria.nombre}` : ""}`
+        : "Sin categoría",
+      participanteLabel: m.participante ? `${m.participante.emoji} ${m.participante.nombre}` : "",
+      corte: m.corteId
+        ? { id: m.corteId, label: corteLabel(m.corteId), cerrado: Boolean(corteById.get(m.corteId)?.closedAt) }
+        : null,
+    };
+  });
+
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       {/* Encabezado */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -132,9 +147,9 @@ export default async function MovimientosPage({
           </Typography>
         </Box>
         {puedeEditar && (
-          <LinkButton href={`${basePath}/new`} variant="contained" startIcon={<AddRoundedIcon />}>
+          <NuevoMovimientoButton {...formProps} abrir={Boolean(nuevo)} tipo={nuevo} startIcon={<AddRoundedIcon />}>
             Nuevo movimiento
-          </LinkButton>
+          </NuevoMovimientoButton>
         )}
       </Stack>
 
@@ -230,29 +245,11 @@ export default async function MovimientosPage({
             )}
 
             <Grid size={{ xs: 6, sm: 3, md: 1.75 }}>
-              <TextField
-                key={`from-${fromStr ?? ""}`}
-                size="small"
-                fullWidth
-                label="Desde"
-                name="from"
-                type="date"
-                defaultValue={fromStr ?? ""}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
+              <DateField key={`from-${fromStr ?? ""}`} size="small" label="Desde" name="from" defaultValue={fromStr} />
             </Grid>
 
             <Grid size={{ xs: 6, sm: 3, md: 1.75 }}>
-              <TextField
-                key={`to-${toStr ?? ""}`}
-                size="small"
-                fullWidth
-                label="Hasta"
-                name="to"
-                type="date"
-                defaultValue={toStr ?? ""}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
+              <DateField key={`to-${toStr ?? ""}`} size="small" label="Hasta" name="to" defaultValue={toStr} />
             </Grid>
 
             <Grid size={{ xs: 12, md: "grow" }}>
@@ -301,361 +298,16 @@ export default async function MovimientosPage({
                   Limpiar filtros
                 </LinkButton>
               ) : puedeEditar ? (
-                <LinkButton href={`${basePath}/new`} variant="contained" startIcon={<AddRoundedIcon />}>
+                <NuevoMovimientoButton {...formProps} startIcon={<AddRoundedIcon />}>
                   Nuevo movimiento
-                </LinkButton>
+                </NuevoMovimientoButton>
               ) : undefined
             }
           />
         </Paper>
       ) : (
         <>
-          {/* Vista móvil: tarjetas */}
-          <Stack spacing={1.5} sx={{ display: { xs: "flex", md: "none" } }}>
-            {movimientos.map((m) => {
-              const isIngreso = m.tipo === "ingreso";
-              const corte = m.corteId ? corteById.get(m.corteId) : undefined;
-              const enCorteCerrado = Boolean(corte?.closedAt);
-              const titulo =
-                m.descripcion ||
-                (m.categoria ? m.categoria.nombre : isIngreso ? "Ingreso" : "Gasto");
-              const emoji = m.categoria?.emoji ?? (isIngreso ? "💵" : "💸");
-
-              return (
-                <Card key={m.id}>
-                  <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-                    <Stack spacing={1.25}>
-                      <Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
-                        <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", minWidth: 0, flex: 1 }}>
-                          <Box
-                            sx={{
-                              width: 40,
-                              height: 40,
-                              borderRadius: 2.5,
-                              bgcolor: "action.hover",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: "1.25rem",
-                              flexShrink: 0,
-                            }}
-                          >
-                            {emoji}
-                          </Box>
-                          <Box sx={{ minWidth: 0, flex: 1 }}>
-                            <Typography
-                              component="a"
-                              href={`${basePath}/${m.id}`}
-                              variant="subtitle2"
-                              sx={{
-                                display: "block",
-                                color: "text.primary",
-                                textDecoration: "none",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                                "&:hover": { textDecoration: "underline" },
-                              }}
-                            >
-                              {titulo}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {formatDateOnly(m.fecha)}
-                              {m.categoria
-                                ? ` · ${m.categoria.nombre}${m.subcategoria ? ` / ${m.subcategoria.nombre}` : ""}`
-                                : ""}
-                            </Typography>
-                          </Box>
-                        </Stack>
-
-                        <AmountText
-                          cents={m.montoCents}
-                          kind={isIngreso ? "income" : "expense"}
-                          showSign
-                          variant="subtitle1"
-                          sx={{ fontWeight: 800, flexShrink: 0 }}
-                        />
-                      </Stack>
-
-                      {m.comentario && (
-                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: "0.84rem" }}>
-                          {m.comentario}
-                        </Typography>
-                      )}
-
-                      <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", rowGap: 0.75, alignItems: "center" }}>
-                        {m.participante && (
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            label={`${m.participante.emoji} ${m.participante.nombre}`}
-                          />
-                        )}
-                        {proyecto.dividirGastos && !isIngreso && m.divisiones.length > 0 && (
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            label={`÷ ${m.divisiones.length}`}
-                          />
-                        )}
-                        {m.corteId &&
-                          (proyecto.usaCortes ? (
-                            <LinkChip
-                              href={`/proyectos/${proyectoId}/cortes/${m.corteId}`}
-                              size="small"
-                              color={enCorteCerrado ? "default" : "info"}
-                              icon={enCorteCerrado ? <LockRoundedIcon sx={{ fontSize: 14 }} /> : undefined}
-                              label={corteLabel(m.corteId)}
-                            />
-                          ) : (
-                            <Chip
-                              size="small"
-                              icon={enCorteCerrado ? <LockRoundedIcon sx={{ fontSize: 14 }} /> : undefined}
-                              label={corteLabel(m.corteId)}
-                            />
-                          ))}
-                      </Stack>
-
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ alignItems: "center", justifyContent: "space-between", pt: 0.25 }}
-                      >
-                        {m.fotoUrl ? (
-                          <Box
-                            component="a"
-                            href={m.fotoUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            sx={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 1,
-                              textDecoration: "none",
-                              color: "primary.main",
-                              fontSize: "0.82rem",
-                              fontWeight: 600,
-                            }}
-                          >
-                            <Box
-                              component="img"
-                              src={m.fotoUrl}
-                              alt="Comprobante"
-                              sx={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: 1.5,
-                                objectFit: "cover",
-                                border: 1,
-                                borderColor: "divider",
-                              }}
-                            />
-                            Ver comprobante
-                          </Box>
-                        ) : (
-                          <Box />
-                        )}
-
-                        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-                          <LinkButton
-                            href={`${basePath}/${m.id}`}
-                            size="small"
-                            variant="text"
-                            startIcon={
-                              puedeEditar && !enCorteCerrado ? (
-                                <EditRoundedIcon fontSize="small" />
-                              ) : (
-                                <VisibilityRoundedIcon fontSize="small" />
-                              )
-                            }
-                          >
-                            {puedeEditar && !enCorteCerrado ? "Editar" : "Ver"}
-                          </LinkButton>
-                          {puedeEditar && !enCorteCerrado && (
-                            <MovimientoDeleteButton proyectoId={proyectoId} movimientoId={m.id} />
-                          )}
-                        </Stack>
-                      </Stack>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </Stack>
-
-          {/* Vista escritorio: tabla */}
-          <TableContainer component={Paper} variant="outlined" sx={{ display: { xs: "none", md: "block" } }}>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Fecha</TableCell>
-                  <TableCell>Detalle</TableCell>
-                  <TableCell>Categoría</TableCell>
-                  {participantes.length > 0 && <TableCell>Quién</TableCell>}
-                  <TableCell align="center">Foto</TableCell>
-                  <TableCell align="right">Monto</TableCell>
-                  <TableCell align="right">Acciones</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {movimientos.map((m) => {
-                  const isIngreso = m.tipo === "ingreso";
-                  const corte = m.corteId ? corteById.get(m.corteId) : undefined;
-                  const enCorteCerrado = Boolean(corte?.closedAt);
-                  const titulo =
-                    m.descripcion ||
-                    (m.categoria ? m.categoria.nombre : isIngreso ? "Ingreso" : "Gasto");
-
-                  return (
-                    <TableRow key={m.id} hover>
-                      <TableCell sx={{ whiteSpace: "nowrap", color: "text.secondary" }}>
-                        {formatDateOnly(m.fecha)}
-                      </TableCell>
-                      <TableCell>
-                        <Stack spacing={0.35}>
-                          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                            <Typography
-                              component="a"
-                              href={`${basePath}/${m.id}`}
-                              variant="body2"
-                              sx={{
-                                fontWeight: 600,
-                                color: "text.primary",
-                                textDecoration: "none",
-                                "&:hover": { textDecoration: "underline" },
-                              }}
-                            >
-                              {titulo}
-                            </Typography>
-                            {m.corteId &&
-                              (proyecto.usaCortes ? (
-                                <LinkChip
-                                  href={`/proyectos/${proyectoId}/cortes/${m.corteId}`}
-                                  size="small"
-                                  icon={enCorteCerrado ? <LockRoundedIcon sx={{ fontSize: 13 }} /> : undefined}
-                                  label={corteLabel(m.corteId)}
-                                  sx={{ height: 22 }}
-                                />
-                              ) : (
-                                <Chip
-                                  size="small"
-                                  icon={enCorteCerrado ? <LockRoundedIcon sx={{ fontSize: 13 }} /> : undefined}
-                                  label={corteLabel(m.corteId)}
-                                  sx={{ height: 22 }}
-                                />
-                              ))}
-                          </Stack>
-                          {m.comentario && (
-                            <Typography variant="caption" color="text.secondary">
-                              {m.comentario}
-                            </Typography>
-                          )}
-                        </Stack>
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {m.categoria ? (
-                          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                            <span>{m.categoria.emoji}</span>
-                            <Box>
-                              <Typography variant="body2">{m.categoria.nombre}</Typography>
-                              {m.subcategoria && (
-                                <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.1 }}>
-                                  {m.subcategoria.emoji ? `${m.subcategoria.emoji} ` : ""}
-                                  {m.subcategoria.nombre}
-                                </Typography>
-                              )}
-                            </Box>
-                          </Stack>
-                        ) : (
-                          <Typography variant="body2" color="text.secondary">
-                            Sin categoría
-                          </Typography>
-                        )}
-                      </TableCell>
-                      {participantes.length > 0 && (
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                            {m.participante ? (
-                              <Typography variant="body2">
-                                {m.participante.emoji} {m.participante.nombre}
-                              </Typography>
-                            ) : (
-                              <Typography variant="body2" color="text.secondary">
-                                —
-                              </Typography>
-                            )}
-                            {proyecto.dividirGastos && !isIngreso && m.divisiones.length > 0 && (
-                              <Chip size="small" variant="outlined" label={`÷ ${m.divisiones.length}`} sx={{ height: 22 }} />
-                            )}
-                          </Stack>
-                        </TableCell>
-                      )}
-                      <TableCell align="center">
-                        {m.fotoUrl ? (
-                          <Tooltip title="Ver comprobante">
-                            <Box
-                              component="a"
-                              href={m.fotoUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              sx={{ display: "inline-flex", alignItems: "center" }}
-                            >
-                              <Box
-                                component="img"
-                                src={m.fotoUrl}
-                                alt="Comprobante"
-                                sx={{
-                                  width: 34,
-                                  height: 34,
-                                  borderRadius: 1.5,
-                                  objectFit: "cover",
-                                  border: 1,
-                                  borderColor: "divider",
-                                }}
-                              />
-                            </Box>
-                          </Tooltip>
-                        ) : (
-                          <Typography variant="caption" color="text.secondary">
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell align="right">
-                        <AmountText
-                          cents={m.montoCents}
-                          kind={isIngreso ? "income" : "expense"}
-                          showSign
-                          variant="body2"
-                          sx={{ fontWeight: 700 }}
-                        />
-                      </TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                        <Stack direction="row" spacing={0.25} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
-                          <Tooltip title={puedeEditar && !enCorteCerrado ? "Editar" : "Ver detalle"}>
-                            <LinkIconButton
-                              href={`${basePath}/${m.id}`}
-                              size="small"
-                              aria-label={puedeEditar && !enCorteCerrado ? "editar movimiento" : "ver movimiento"}
-                            >
-                              {puedeEditar && !enCorteCerrado ? (
-                                <EditRoundedIcon fontSize="small" />
-                              ) : (
-                                <VisibilityRoundedIcon fontSize="small" />
-                              )}
-                            </LinkIconButton>
-                          </Tooltip>
-                          {puedeEditar && !enCorteCerrado && (
-                            <MovimientoDeleteButton proyectoId={proyectoId} movimientoId={m.id} />
-                          )}
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <MovimientosTabla {...formProps} filas={filas} puedeEditar={puedeEditar} usaCortes={proyecto.usaCortes} />
 
           {movimientos.length >= MAX_ROWS && (
             <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>

@@ -147,7 +147,7 @@ export default function AppShell({
   return (
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
       <AppBar position="sticky" color="default" elevation={0}>
-        <Container maxWidth="lg" disableGutters sx={{ px: { xs: 1.5, sm: 3 } }}>
+        <Container maxWidth="xl" disableGutters sx={{ px: { xs: 1.5, sm: 3 } }}>
           <Toolbar disableGutters sx={{ gap: 1.5, minHeight: { xs: 60, sm: 64 } }}>
             <Box
               component={Link}
@@ -307,7 +307,7 @@ export default function AppShell({
 
         {items.length > 0 && (
           <Box sx={{ borderTop: 1, borderColor: "divider" }}>
-            <Container maxWidth="lg" disableGutters sx={{ px: { xs: 1, sm: 3 } }}>
+            <Container maxWidth="xl" disableGutters sx={{ px: { xs: 1, sm: 3 } }}>
               <Stack
                 direction={{ xs: "column", md: "row" }}
                 sx={{ alignItems: { xs: "stretch", md: "center" }, gap: { xs: 0, md: 2 } }}
@@ -366,10 +366,10 @@ export default function AppShell({
 
       <Container
         component="main"
-        maxWidth="lg"
+        maxWidth="xl"
         sx={{
           flex: 1,
-          py: { xs: 3, sm: 4 },
+          py: { xs: 2, sm: 2.5 },
           px: { xs: 2, sm: 3 },
         }}
       >

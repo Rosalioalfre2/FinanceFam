@@ -1,13 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import Alert from "@mui/material/Alert";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -18,15 +14,16 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
-import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
 import EmojiPickerField from "@/src/components/EmojiPickerField";
 import {
-  actualizarCategoriaAction,
   crearSubcategoriaAction,
   eliminarCategoriaAction,
   eliminarSubcategoriaAction,
 } from "@/src/lib/actions/proyectos";
-import { centsToInput, formatCents } from "@/src/lib/money";
+import ConfirmDialog from "@/src/components/ConfirmDialog";
+import { formData, useAccion } from "@/src/components/useAccion";
+import CategoriaDialog from "./CategoriaDialog";
+import { formatCents } from "@/src/lib/money";
 
 export type CategoriaCardData = {
   id: number;
@@ -46,11 +43,10 @@ export default function CategoriaCard({
   categoria: CategoriaCardData;
   puedeEditar: boolean;
 }) {
-  const router = useRouter();
   const subFormRef = useRef<HTMLFormElement>(null);
   const [editing, setEditing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [borrar, setBorrar] = useState<{ sub?: { id: number; nombre: string } } | null>(null);
+  const [isPending, ejecutar] = useAccion();
 
   const presupuesto = categoria.presupuestoCents;
   const tienePresupuesto = presupuesto != null && presupuesto > 0;
@@ -58,150 +54,30 @@ export default function CategoriaCard({
   const restante = tienePresupuesto ? presupuesto - categoria.gastadoCents : 0;
   const progressColor = pct > 100 ? "error" : pct >= 80 ? "warning" : "success";
 
-  const handleUpdate = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError(null);
-    const formData = new FormData(e.currentTarget);
-
-    startTransition(async () => {
-      try {
-        await actualizarCategoriaAction(formData);
-        setEditing(false);
-        router.refresh();
-      } catch (err) {
-        setError(err instanceof Error && err.message ? err.message : "No se pudo actualizar la categoría.");
-      }
-    });
-  };
-
-  const handleDeleteCategoria = () => {
-    if (!window.confirm(`¿Eliminar la categoría "${categoria.nombre}" y sus subcategorías?`)) return;
-    setError(null);
-    const fd = new FormData();
-    fd.set("proyectoId", String(proyectoId));
-    fd.set("id", String(categoria.id));
-
-    startTransition(async () => {
-      try {
-        await eliminarCategoriaAction(fd);
-        router.refresh();
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "";
-        if (msg.toLowerCase().includes("foreign key") || msg.toLowerCase().includes("constraint") || msg.toLowerCase().includes("violates")) {
-          setError("No se puede eliminar esta categoría porque tiene movimientos asociados.");
-        } else {
-          setError(msg || "No se pudo eliminar la categoría. Verifica que no tenga movimientos asociados.");
-        }
-      }
-    });
-  };
-
   const handleCreateSub = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
-    const formData = new FormData(e.currentTarget);
-
-    startTransition(async () => {
-      try {
-        await crearSubcategoriaAction(formData);
-        subFormRef.current?.reset();
-        router.refresh();
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "";
-        if (msg.toLowerCase().includes("unique") || msg.toLowerCase().includes("duplicate")) {
-          setError("Ya existe una subcategoría con ese nombre aquí.");
-        } else {
-          setError(msg || "No se pudo agregar la subcategoría.");
-        }
-      }
+    ejecutar(crearSubcategoriaAction, new FormData(e.currentTarget), {
+      ok: "Subcategoría agregada",
+      error: "No se pudo agregar la subcategoría. ¿Ya existe una con ese nombre?",
+      alTerminar: () => subFormRef.current?.reset(),
     });
   };
 
-  const handleDeleteSub = (subId: number, subNombre: string) => {
-    if (!window.confirm(`¿Eliminar la subcategoría "${subNombre}"?`)) return;
-    setError(null);
-    const fd = new FormData();
-    fd.set("proyectoId", String(proyectoId));
-    fd.set("id", String(subId));
-
-    startTransition(async () => {
-      try {
-        await eliminarSubcategoriaAction(fd);
-        router.refresh();
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "";
-        if (msg.toLowerCase().includes("foreign key") || msg.toLowerCase().includes("constraint")) {
-          setError("No se puede eliminar esta subcategoría porque tiene movimientos asociados.");
-        } else {
-          setError(msg || "No se pudo eliminar la subcategoría.");
-        }
-      }
-    });
+  const confirmarBorrado = () => {
+    const sub = borrar?.sub;
+    setBorrar(null);
+    ejecutar(
+      sub ? eliminarSubcategoriaAction : eliminarCategoriaAction,
+      formData({ proyectoId, id: sub?.id ?? categoria.id }),
+      {
+        ok: sub ? "Subcategoría eliminada" : "Categoría eliminada",
+        error: "No se pudo eliminar. Verifica que no tenga movimientos asociados.",
+      },
+    );
   };
 
   return (
     <Paper variant="outlined" sx={{ p: 2.25, height: "100%", display: "flex", flexDirection: "column", gap: 1.5 }}>
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)} sx={{ py: 0.25 }}>
-          {error}
-        </Alert>
-      )}
-
-      {editing ? (
-        <form onSubmit={handleUpdate}>
-          <input type="hidden" name="proyectoId" value={proyectoId} />
-          <input type="hidden" name="id" value={categoria.id} />
-          <Stack spacing={1.5}>
-            <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-              <EmojiPickerField name="emoji" label="Emoji" defaultValue={categoria.emoji} size="small" />
-              <TextField
-                label="Nombre"
-                name="nombre"
-                size="small"
-                required
-                fullWidth
-                defaultValue={categoria.nombre}
-              />
-            </Stack>
-            <TextField
-              label="Presupuesto (vacío para quitar)"
-              name="presupuesto"
-              size="small"
-              type="number"
-              fullWidth
-              defaultValue={presupuesto != null ? centsToInput(presupuesto) : ""}
-              slotProps={{
-                htmlInput: { step: "0.01", min: "0", inputMode: "decimal" },
-                input: {
-                  startAdornment: <InputAdornment position="start">$</InputAdornment>,
-                },
-              }}
-            />
-            <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
-              <Button
-                type="button"
-                size="small"
-                variant="outlined"
-                color="inherit"
-                startIcon={<CloseRoundedIcon />}
-                onClick={() => setEditing(false)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                size="small"
-                variant="contained"
-                startIcon={<SaveRoundedIcon />}
-                disabled={isPending}
-              >
-                Guardar
-              </Button>
-            </Stack>
-          </Stack>
-        </form>
-      ) : (
         <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 1 }}>
           <Typography variant="h6" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
             <span>{categoria.emoji}</span>
@@ -226,7 +102,7 @@ export default function CategoriaCard({
                   size="small"
                   color="error"
                   aria-label="eliminar categoría"
-                  onClick={handleDeleteCategoria}
+                  onClick={() => setBorrar({})}
                   disabled={isPending}
                 >
                   <DeleteOutlineRoundedIcon fontSize="small" />
@@ -235,7 +111,6 @@ export default function CategoriaCard({
             </Stack>
           )}
         </Stack>
-      )}
 
       {/* Gastado vs Presupuesto */}
       <Box
@@ -321,7 +196,7 @@ export default function CategoriaCard({
                 <IconButton
                   size="small"
                   aria-label={`eliminar subcategoría ${s.nombre}`}
-                  onClick={() => handleDeleteSub(s.id, s.nombre)}
+                  onClick={() => setBorrar({ sub: s })}
                   disabled={isPending}
                   sx={{ p: 0.25 }}
                 >
@@ -375,6 +250,17 @@ export default function CategoriaCard({
           </form>
         </>
       )}
+      {editing && <CategoriaDialog proyectoId={proyectoId} categoria={categoria} onClose={() => setEditing(false)} />}
+      <ConfirmDialog
+        open={borrar !== null}
+        message={
+          borrar?.sub
+            ? `¿Eliminar la subcategoría "${borrar.sub.nombre}"?`
+            : `¿Eliminar la categoría "${categoria.nombre}" y sus subcategorías?`
+        }
+        onClose={() => setBorrar(null)}
+        onConfirm={confirmarBorrado}
+      />
     </Paper>
   );
 }

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { db } from "@/src/prisma/db";
 
 export { hashPassword, verifyPassword } from "@/src/lib/password";
@@ -62,7 +63,7 @@ export type CurrentUser = {
   isAdmin: boolean;
 };
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -76,7 +77,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     name: user.name,
     isAdmin: user.isAdmin,
   };
-}
+});
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();

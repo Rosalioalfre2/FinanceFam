@@ -53,7 +53,7 @@ export async function actualizarProyectoAction(formData: FormData) {
   const nombre = text(formData.get("nombre"));
   if (!nombre) throw new Error("El nombre es obligatorio");
 
-  await db.orm.public.Proyecto.where({ id: proyectoId }).update({
+  await db.orm.public.Proyecto.where({ id: proyectoId }).updateFirst({
     nombre,
     emoji: text(formData.get("emoji")) || "📁",
     descripcion: optText(formData.get("descripcion")),
@@ -74,7 +74,7 @@ export async function eliminarProyectoAction(formData: FormData) {
   if (text(formData.get("confirmar")) !== proyecto.nombre) {
     throw new Error("Escribe el nombre del proyecto para confirmar");
   }
-  await db.orm.public.Proyecto.where({ id: proyectoId }).delete();
+  await db.orm.public.Proyecto.where({ id: proyectoId }).deleteFirst();
   revalidatePath("/");
   redirect("/");
 }
@@ -114,7 +114,7 @@ export async function cambiarRolMiembroAction(formData: FormData) {
   }
   await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
     .where((m) => m.userId.eq(userId))
-    .update({ rol });
+    .updateFirst({ rol });
   revalidatePath(`${base(proyectoId)}/miembros`);
 }
 
@@ -135,7 +135,7 @@ export async function quitarMiembroAction(formData: FormData) {
   }
   await db.orm.public.MiembroProyecto.where((m) => m.proyectoId.eq(proyectoId))
     .where((m) => m.userId.eq(userId))
-    .delete();
+    .deleteFirst();
 
   revalidatePath("/");
   if (esSalida) redirect("/");
@@ -199,7 +199,6 @@ export async function crearMovimientoAction(formData: FormData) {
   });
 
   revalidatePath(base(proyectoId), "layout");
-  redirect(`${base(proyectoId)}/movimientos`);
 }
 
 export async function actualizarMovimientoAction(formData: FormData) {
@@ -216,15 +215,14 @@ export async function actualizarMovimientoAction(formData: FormData) {
   const fotoUrl = await saveUploadedFile(formData.get("foto") as File | null, `proyecto-${proyectoId}`);
 
   await db.transaction(async (tx) => {
-    await tx.orm.public.Movimiento.where({ id }).update({ ...data, ...(fotoUrl ? { fotoUrl } : {}) });
-    await tx.orm.public.MovimientoParticipante.where((d) => d.movimientoId.eq(id)).delete();
+    await tx.orm.public.Movimiento.where({ id }).updateFirst({ ...data, ...(fotoUrl ? { fotoUrl } : {}) });
+    await tx.orm.public.MovimientoParticipante.where((d) => d.movimientoId.eq(id)).deleteAll();
     for (const participanteId of divisionIds) {
       await tx.orm.public.MovimientoParticipante.create({ movimientoId: id, participanteId });
     }
   });
 
   revalidatePath(base(proyectoId), "layout");
-  redirect(`${base(proyectoId)}/movimientos`);
 }
 
 export async function eliminarMovimientoAction(formData: FormData) {
@@ -237,7 +235,7 @@ export async function eliminarMovimientoAction(formData: FormData) {
     const corte = await db.orm.public.Corte.first({ id: existente.corteId });
     if (corte?.closedAt) throw new Error("El movimiento esta en un corte cerrado");
   }
-  await db.orm.public.Movimiento.where({ id }).delete();
+  await db.orm.public.Movimiento.where({ id }).deleteFirst();
   revalidatePath(base(proyectoId), "layout");
 }
 
@@ -268,7 +266,7 @@ export async function actualizarCategoriaAction(formData: FormData) {
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   await categoriaDelProyecto(proyectoId, id);
-  await db.orm.public.Categoria.where({ id }).update({
+  await db.orm.public.Categoria.where({ id }).updateFirst({
     nombre: text(formData.get("nombre")),
     emoji: text(formData.get("emoji")) || "🏷️",
     presupuestoCents: optCents(formData.get("presupuesto")),
@@ -281,7 +279,7 @@ export async function eliminarCategoriaAction(formData: FormData) {
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   await categoriaDelProyecto(proyectoId, id);
-  await db.orm.public.Categoria.where({ id }).delete();
+  await db.orm.public.Categoria.where({ id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/categorias`);
 }
 
@@ -304,7 +302,7 @@ export async function eliminarSubcategoriaAction(formData: FormData) {
   const sub = await db.orm.public.Subcategoria.first({ id: num(formData.get("id")) });
   if (!sub) return;
   await categoriaDelProyecto(proyectoId, sub.categoriaId);
-  await db.orm.public.Subcategoria.where({ id: sub.id }).delete();
+  await db.orm.public.Subcategoria.where({ id: sub.id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/categorias`);
 }
 
@@ -319,13 +317,25 @@ export async function crearParticipanteAction(formData: FormData) {
   revalidatePath(`${base(proyectoId)}/participantes`);
 }
 
+export async function actualizarParticipanteAction(formData: FormData) {
+  const proyectoId = num(formData.get("proyectoId"));
+  const id = num(formData.get("id"));
+  await requireProyecto(proyectoId, "editor");
+  const p = await db.orm.public.Participante.first({ id });
+  if (!p || p.proyectoId !== proyectoId) throw new Error("Participante invalido");
+  const nombre = text(formData.get("nombre"));
+  if (!nombre) throw new Error("El nombre es obligatorio");
+  await db.orm.public.Participante.where({ id }).updateFirst({ nombre, emoji: text(formData.get("emoji")) || "👤" });
+  revalidatePath(base(proyectoId), "layout");
+}
+
 export async function eliminarParticipanteAction(formData: FormData) {
   const proyectoId = num(formData.get("proyectoId"));
   const id = num(formData.get("id"));
   await requireProyecto(proyectoId, "editor");
   const p = await db.orm.public.Participante.first({ id });
   if (!p || p.proyectoId !== proyectoId) throw new Error("Participante invalido");
-  await db.orm.public.Participante.where({ id }).delete();
+  await db.orm.public.Participante.where({ id }).deleteFirst();
   revalidatePath(`${base(proyectoId)}/participantes`);
 }
 
@@ -352,7 +362,7 @@ export async function crearCorteAction(formData: FormData) {
       .where((m) => m.corteId.isNull())
       .where((m) => m.fecha.gte(startDate))
       .where((m) => m.fecha.lte(endDate))
-      .update({ corteId: created.id });
+      .updateAll({ corteId: created.id });
     return created;
   });
 
@@ -368,8 +378,8 @@ export async function revertirCorteAction(formData: FormData) {
   if (!corte || corte.proyectoId !== proyectoId) throw new Error("Corte invalido");
 
   await db.transaction(async (tx) => {
-    await tx.orm.public.Movimiento.where((m) => m.corteId.eq(id)).update({ corteId: null });
-    await tx.orm.public.Corte.where({ id }).delete();
+    await tx.orm.public.Movimiento.where((m) => m.corteId.eq(id)).updateAll({ corteId: null });
+    await tx.orm.public.Corte.where({ id }).deleteFirst();
   });
 
   revalidatePath(base(proyectoId), "layout");
@@ -388,7 +398,7 @@ export async function agregarPendientesACorteAction(formData: FormData) {
     await db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId))
       .where((m) => m.corteId.isNull())
       .where((m) => m.id.in(ids))
-      .update({ corteId });
+      .updateAll({ corteId });
   }
 
   revalidatePath(base(proyectoId), "layout");

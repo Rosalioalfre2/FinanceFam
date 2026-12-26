@@ -43,14 +43,8 @@ export type MovimientosFiltro = {
   range?: Rango;
 };
 
-export async function listMovimientos(proyectoId: number, filtro: MovimientosFiltro = {}, take = 100) {
-  let q = db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId))
-    .orderBy((m) => m.fecha.desc())
-    .take(take)
-    .include("categoria", (c) => c.select("id", "nombre", "emoji"))
-    .include("subcategoria", (s) => s.select("id", "nombre", "emoji"))
-    .include("participante", (p) => p.select("id", "nombre", "emoji"))
-    .include("divisiones", (d) => d.select("participanteId"));
+function filtrar(proyectoId: number, filtro: MovimientosFiltro) {
+  let q = db.orm.public.Movimiento.where((m) => m.proyectoId.eq(proyectoId));
   const { tipo, categoriaId, participanteId, corteId, sinCorte, range } = filtro;
   if (tipo) q = q.where((m) => m.tipo.eq(tipo));
   if (categoriaId) q = q.where((m) => m.categoriaId.eq(categoriaId));
@@ -58,7 +52,23 @@ export async function listMovimientos(proyectoId: number, filtro: MovimientosFil
   if (corteId) q = q.where((m) => m.corteId.eq(corteId));
   if (sinCorte) q = q.where((m) => m.corteId.isNull());
   if (range) q = q.where((m) => m.fecha.gte(range.from)).where((m) => m.fecha.lte(range.to));
-  return q.all();
+  return q;
+}
+
+export async function listMovimientos(proyectoId: number, filtro: MovimientosFiltro = {}, take = 100) {
+  return filtrar(proyectoId, filtro)
+    .orderBy((m) => m.fecha.desc())
+    .limit(take)
+    .include("categoria", (c) => c.select("id", "nombre", "emoji"))
+    .include("subcategoria", (s) => s.select("id", "nombre", "emoji"))
+    .include("participante", (p) => p.select("id", "nombre", "emoji"))
+    .include("divisiones", (d) => d.select("participanteId"))
+    .all();
+}
+
+/** Solo las columnas que se suman: sin joins ni tope, para totales y agregados. */
+export async function listMontos(proyectoId: number, filtro: MovimientosFiltro = {}) {
+  return filtrar(proyectoId, filtro).select("tipo", "montoCents", "fecha", "categoriaId", "corteId").all();
 }
 
 /** Devuelve el movimiento solo si pertenece al proyecto (evita acceso cruzado por id). */
@@ -96,18 +106,21 @@ export function sumar(movs: { tipo: string; montoCents: number }[]): Totales {
 
 /** Totales de todo el proyecto (sin rango), o de un rango/corte si se pasa filtro. */
 export async function getTotales(proyectoId: number, filtro: MovimientosFiltro = {}): Promise<Totales> {
-  const movs = await listMovimientos(proyectoId, filtro, 100000);
-  return sumar(movs);
+  return sumar(await listMontos(proyectoId, filtro));
 }
 
 /** Gasto por categoria, con presupuesto de la categoria para medir avance. */
 export async function gastoPorCategoria(proyectoId: number, filtro: MovimientosFiltro = {}): Promise<CategoriaTotal[]> {
-  const [movs, categorias] = await Promise.all([
-    listMovimientos(proyectoId, { ...filtro, tipo: "gasto" }, 100000),
-    listCategorias(proyectoId),
-  ]);
+  const [movs, categorias] = await Promise.all([listMontos(proyectoId, filtro), listCategorias(proyectoId)]);
+  return agruparPorCategoria(movs, categorias);
+}
+
+function agruparPorCategoria(
+  movs: Awaited<ReturnType<typeof listMontos>>,
+  categorias: Awaited<ReturnType<typeof listCategorias>>,
+): CategoriaTotal[] {
   const totals = new Map<number | null, number>();
-  for (const m of movs) totals.set(m.categoriaId, (totals.get(m.categoriaId) ?? 0) + m.montoCents);
+  for (const m of movs) if (m.tipo === "gasto") totals.set(m.categoriaId, (totals.get(m.categoriaId) ?? 0) + m.montoCents);
   const out: CategoriaTotal[] = categorias.map((c) => ({
     categoriaId: c.id,
     nombre: c.nombre,
@@ -123,7 +136,7 @@ export async function gastoPorCategoria(proyectoId: number, filtro: MovimientosF
 }
 
 export async function dailyTotals(proyectoId: number, filtro: MovimientosFiltro = {}): Promise<DailyTotal[]> {
-  const movs = await listMovimientos(proyectoId, filtro, 100000);
+  const movs = await listMontos(proyectoId, filtro);
   const byDate = new Map<string, DailyTotal>();
   for (const m of movs) {
     const key = dateKey(new Date(m.fecha));
@@ -137,7 +150,9 @@ export async function dailyTotals(proyectoId: number, filtro: MovimientosFiltro 
 
 /** Resumen del proyecto: totales, presupuesto y avance (gastado vs presupuestado). */
 export async function getResumen(proyectoId: number, presupuestoCents: number | null, filtro: MovimientosFiltro = {}) {
-  const [totales, porCategoria] = await Promise.all([getTotales(proyectoId, filtro), gastoPorCategoria(proyectoId, filtro)]);
+  const [movs, categorias] = await Promise.all([listMontos(proyectoId, filtro), listCategorias(proyectoId)]);
+  const totales = sumar(movs);
+  const porCategoria = agruparPorCategoria(movs, categorias);
   const avancePct = presupuestoCents ? Math.round((totales.gastoCents / presupuestoCents) * 100) : null;
   return { ...totales, presupuestoCents, disponibleCents: presupuestoCents == null ? null : presupuestoCents - totales.gastoCents, avancePct, porCategoria };
 }

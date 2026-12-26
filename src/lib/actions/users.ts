@@ -24,7 +24,7 @@ export async function updateUserAction(formData: FormData) {
 
   const id = Number(formData.get("id"));
 
-  await db.orm.public.User.where({ id }).update({
+  await db.orm.public.User.where({ id }).updateFirst({
     username: String(formData.get("username") ?? "").trim().toLowerCase(),
     name: String(formData.get("name") ?? "").trim(),
     isAdmin: Boolean(formData.get("isAdmin")),
@@ -41,7 +41,7 @@ export async function changePasswordAction(formData: FormData) {
   const id = Number(formData.get("id"));
   const password = String(formData.get("password") ?? "");
 
-  await db.orm.public.User.where({ id }).update({
+  await db.orm.public.User.where({ id }).updateFirst({
     passwordHash: hashPassword(password),
   });
 
